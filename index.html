@@ -26,7 +26,6 @@
       background-color: #090d16;
       color: #f1f5f9;
     }
-    /* Custom subtle scrollbar */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -66,7 +65,7 @@
   <!-- Top Navigation Header -->
   <header class="sticky top-0 z-30 bg-[#0d1322]/90 backdrop-blur-md border-b border-slate-800/80">
     <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <!-- Brand -->
+      <!-- Brand + Live Presence Counter -->
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
           <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -74,10 +73,18 @@
           </svg>
         </div>
         <div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">AuditQuiz Live</h1>
             <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">
               Kiểm Toán
+            </span>
+            <!-- Real-time Active Visitors Pill -->
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              <span class="relative flex h-2 w-2">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+              </span>
+              <span>Đang có mặt: <strong id="headerOnlineCount">0</strong> người</span>
             </span>
           </div>
           <!-- Connection Status Badge -->
@@ -126,21 +133,21 @@
   <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5">
     <div class="grid grid-cols-1 lg:grid-cols-[26%_1fr_26%] gap-5 items-start">
 
-      <!-- LEFT COLUMN (26%): All Players Progress -->
+      <!-- LEFT COLUMN (26%): Online Players Progress -->
       <section class="bg-[#0f1626] border border-slate-800/90 rounded-2xl shadow-xl overflow-hidden flex flex-col max-h-[calc(100vh-120px)]">
         <div class="px-4 py-3.5 border-b border-slate-800/80 bg-slate-900/40 flex items-center justify-between">
           <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
             <h2 class="text-sm font-bold text-white">Tiến Độ Người Chơi</h2>
           </div>
-          <span id="totalPlayersBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">
-            0 người
+          <span id="totalPlayersBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
+            0 online
           </span>
         </div>
 
         <div id="playersProgressList" class="p-3.5 space-y-2.5 overflow-y-auto flex-1">
           <div class="text-center py-8 text-xs text-slate-500">
-            Chưa có người chơi nào trong phòng.
+            Chưa có người chơi nào đang có mặt.
           </div>
         </div>
       </section>
@@ -171,8 +178,9 @@
           </p>
 
           <div class="inline-flex items-center gap-3 px-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-slate-300 mb-6">
-            <span>Người chơi sẵn sàng:</span>
-            <span id="waitingPlayerCount" class="font-bold text-indigo-400 text-sm">0</span>
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span>Người chơi đang có mặt:</span>
+            <span id="waitingPlayerCount" class="font-bold text-emerald-400 text-sm">0 người</span>
           </div>
 
           <!-- Host Quick Start Button inside Waiting Room -->
@@ -285,7 +293,7 @@
       <div class="bg-gradient-to-r from-indigo-600 via-blue-600 to-indigo-700 px-6 py-5 text-center">
         <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/15 text-white mb-2">
           <span>●</span>
-          <span>Phòng thi trực tuyến • Thời gian thực</span>
+          <span>Phòng thi trực tuyến • Duy nhất 1 Chủ phòng</span>
         </div>
         <h2 class="text-xl font-extrabold text-white tracking-tight">Thử Thách Kiểm Toán</h2>
         <p class="text-xs text-indigo-100 mt-1">5 câu hỏi trắc nghiệm • Đua top bảng xếp hạng trực tiếp</p>
@@ -344,6 +352,9 @@
               </svg>
             </button>
           </div>
+          <p id="hostOccupiedHint" class="hidden mt-1.5 text-[11px] text-amber-300">
+            ⚠️ Hiện phòng đã có 1 Chủ phòng đang trực tuyến.
+          </p>
         </div>
 
         <!-- Error / Info Alert -->
@@ -375,7 +386,7 @@
       <!-- View when NOT Host yet -->
       <form id="upgradeHostForm" class="space-y-3.5" novalidate>
         <p class="text-xs text-slate-400 leading-relaxed">
-          Xác thực tài khoản Chủ phòng để mở khóa bảng điều khiển bắt đầu, đặt lại hoặc xóa dữ liệu phòng thi.
+          Mỗi phòng chỉ cho phép <strong class="text-amber-300">duy nhất 1 Chủ phòng</strong> điều hành cùng lúc.
         </p>
         <div>
           <label for="upgradeHostUsername" class="block text-xs font-semibold text-slate-300 mb-1">Tên tài khoản Chủ phòng</label>
@@ -424,7 +435,7 @@
       <!-- View when ALREADY Host -->
       <div id="alreadyHostPanel" class="hidden space-y-4">
         <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200 leading-relaxed">
-          Bạn đang điều hành phòng với tư cách <strong>Chủ phòng (Host)</strong>.
+          Bạn đang điều hành phòng với tư cách <strong>Chủ phòng duy nhất (Host)</strong>.
         </div>
         <div class="flex items-center justify-end gap-2">
           <button id="btnCloseAlreadyHost" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">
@@ -459,7 +470,7 @@
     </div>
   </div>
 
-  <!-- Firebase Modular SDK + Game Logic -->
+  <!-- Firebase Modular SDK + Real-time Presence & Single-Host Engine -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import {
@@ -468,13 +479,14 @@
       doc,
       setDoc,
       updateDoc,
+      deleteDoc,
       getDocs,
       onSnapshot,
       writeBatch,
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     // =========================================================================
-    // 1. CẤU HÌNH FIREBASE CỦA BẠN (sdff-38322)
+    // 1. CẤU HÌNH FIREBASE (sdff-38322)
     // =========================================================================
     const firebaseConfig = {
       apiKey: "AIzaSyBuUdEV2IA-fZqhjsJfNF3QCt6P5f29dqw",
@@ -488,10 +500,11 @@
     };
 
     // =========================================================================
-    // 2. TÀI KHOẢN CHỦ PHÒNG (HOST) CỐ ĐỊNH
+    // 2. TÀI KHOẢN CHỦ PHÒNG DUY NHẤT (SINGLE HOST)
     // =========================================================================
     const HOST_USERNAME = "phvyy";
     const HOST_PASSWORD = "281206";
+    const HOST_DOC_ID = "host_phvyy"; // Fixed ID ensures strictly 1 Host record in DB
 
     // =========================================================================
     // 3. BỘ 5 CÂU HỎI TRẮC NGHIỆM KIỂM TOÁN
@@ -566,24 +579,33 @@
     ];
 
     // =========================================================================
-    // 4. TRẠNG THÁI ỨNG DỤNG & KẾT NỐI DỮ LIỆU
+    // 4. TRẠNG THÁI ỨNG DỤNG & HỆ THỐNG PRESENCE THỜI GIAN THỰC
     // =========================================================================
     const ROOM_COLLECTION = "audit_quiz_rooms";
     const ROOM_DOC_ID = "main_room";
     const PLAYERS_COLLECTION = "audit_quiz_players";
-    const LOCAL_STATE_KEY = "auditquiz_local_state_v3";
-    const SESSION_USER_KEY = "auditquiz_session_user_v3";
+    const LOCAL_STATE_KEY = "auditquiz_local_state_v4";
+    const SESSION_USER_KEY = "auditquiz_session_user_v4";
+
+    const HEARTBEAT_INTERVAL_MS = 3000; // Gửi nhịp tim mỗi 3 giây
+    const OFFLINE_TIMEOUT_MS = 9500;    // Quá 9.5 giây không nhận nhịp tim -> coi như đã thoát
+    const STALE_CLEANUP_MS = 14000;     // Quá 14 giây -> dọn dẹp khỏi Firestore
+
+    // Unique ID per browser tab (prevents two tabs from sharing Host identity)
+    const TAB_SESSION_ID = "tab_" + Date.now().toString(36) + "_" + Math.random().toString(36).substring(2, 9);
 
     let db = null;
     let isCloudConnected = false;
     let selectedEntryRole = "player"; // "player" | "host"
 
-    let currentUser = null; // { id, name, isHost, joinedAt }
+    let currentUser = null; // { id, name, isHost, joinedAt, tabSessionId }
     let roomState = {
       status: "waiting", // "waiting" | "playing"
       roundId: 1,
     };
     let playersMap = {}; // id -> player object
+    // Clock-skew-safe tracker: playerId -> { lastHeartbeatVal, localReceivedAt }
+    const localPresenceTracker = {};
 
     // Local quiz progress for current round
     let activeRoundHandled = null;
@@ -591,14 +613,17 @@
     let userAnswers = {}; // questionIndex -> selectedKey
     let quizCompleted = false;
 
-    // BroadcastChannel for instant multi-tab fallback
-    const bc = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("auditquiz_sync_channel") : null;
+    let heartbeatTimer = null;
+    let presenceReaperTimer = null;
+
+    const bc = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("auditquiz_sync_channel_v4") : null;
 
     // =========================================================================
     // 5. DOM REFERENCES
     // =========================================================================
     const connDot = document.getElementById("connDot");
     const connText = document.getElementById("connText");
+    const headerOnlineCount = document.getElementById("headerOnlineCount");
     const firestoreRuleBanner = document.getElementById("firestoreRuleBanner");
 
     const hostToolbar = document.getElementById("hostToolbar");
@@ -643,6 +668,7 @@
     const entryHostPasswordGroup = document.getElementById("entryHostPasswordGroup");
     const inputHostPassword = document.getElementById("inputHostPassword");
     const toggleEntryPassword = document.getElementById("toggleEntryPassword");
+    const hostOccupiedHint = document.getElementById("hostOccupiedHint");
     const entryErrorMsg = document.getElementById("entryErrorMsg");
 
     const hostAuthModal = document.getElementById("hostAuthModal");
@@ -656,7 +682,7 @@
     const clearRoomModal = document.getElementById("clearRoomModal");
 
     // =========================================================================
-    // 6. HELPER FUNCTIONS
+    // 6. HELPER FUNCTIONS & PRESENCE CHECKS
     // =========================================================================
     function generatePlayerId() {
       return "player_" + Date.now().toString(36) + "_" + Math.random().toString(36).substring(2, 8);
@@ -689,8 +715,153 @@
       inputEl.type = inputEl.type === "password" ? "text" : "password";
     }
 
+    function recordPresenceHeartbeat(playerId, heartbeatVal) {
+      const prev = localPresenceTracker[playerId];
+      if (!prev || prev.lastHeartbeatVal !== heartbeatVal) {
+        localPresenceTracker[playerId] = {
+          lastHeartbeatVal: heartbeatVal,
+          localReceivedAt: Date.now(),
+        };
+      }
+    }
+
+    function isPlayerOnline(player) {
+      if (!player || !player.id) return false;
+      // Current tab user is always online while page is open
+      if (currentUser && player.id === currentUser.id) return true;
+
+      const tracker = localPresenceTracker[player.id];
+      if (!tracker) {
+        // Initialize tracker on first sight
+        recordPresenceHeartbeat(player.id, player.heartbeat || player.lastSeen || 1);
+        return true;
+      }
+      return Date.now() - tracker.localReceivedAt <= OFFLINE_TIMEOUT_MS;
+    }
+
+    function getOnlinePlayersList() {
+      return Object.values(playersMap).filter((p) => isPlayerOnline(p));
+    }
+
+    function isAnotherHostActive() {
+      const hostRecord = playersMap[HOST_DOC_ID];
+      if (!hostRecord) return false;
+      if (!isPlayerOnline(hostRecord)) return false;
+      return hostRecord.tabSessionId && hostRecord.tabSessionId !== TAB_SESSION_ID;
+    }
+
     // =========================================================================
-    // 7. LOCAL FALLBACK STORAGE SYNC
+    // 7. INSTANT TAB-CLOSE CLEANUP (KEEPALIVE REST DELETE + SDK)
+    // =========================================================================
+    function sendInstantExitSignal() {
+      if (!currentUser) return;
+      const targetId = currentUser.id;
+
+      // 1. Remove from local fallback immediately
+      delete playersMap[targetId];
+      delete localPresenceTracker[targetId];
+      writeLocalFallback();
+
+      // 2. Fire keepalive REST DELETE to Firestore so browser completes it even after tab closes
+      try {
+        const firestoreRestUrl = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/${PLAYERS_COLLECTION}/${encodeURIComponent(targetId)}?key=${firebaseConfig.apiKey}`;
+        fetch(firestoreRestUrl, {
+          method: "DELETE",
+          keepalive: true,
+        }).catch(() => {});
+      } catch (e) {
+        // Ignore network errors during unload
+      }
+
+      // 3. Also attempt Firestore modular SDK delete
+      if (db) {
+        try {
+          deleteDoc(doc(db, PLAYERS_COLLECTION, targetId)).catch(() => {});
+        } catch (e) {
+          // Ignore
+        }
+      }
+    }
+
+    // Trigger when user closes tab, closes browser, or navigates away
+    window.addEventListener("pagehide", () => {
+      sendInstantExitSignal();
+    });
+    window.addEventListener("beforeunload", () => {
+      sendInstantExitSignal();
+    });
+
+    // =========================================================================
+    // 8. HEARTBEAT & STALE GHOST REAPER
+    // =========================================================================
+    function startPresenceEngine() {
+      if (heartbeatTimer) clearInterval(heartbeatTimer);
+      if (presenceReaperTimer) clearInterval(presenceReaperTimer);
+
+      // Send heartbeat every 3 seconds
+      heartbeatTimer = setInterval(async () => {
+        if (!currentUser) return;
+        const hb = Date.now();
+        if (playersMap[currentUser.id]) {
+          playersMap[currentUser.id].heartbeat = hb;
+          playersMap[currentUser.id].lastSeen = hb;
+          recordPresenceHeartbeat(currentUser.id, hb);
+        }
+        writeLocalFallback();
+
+        if (db) {
+          try {
+            await setDoc(
+              doc(db, PLAYERS_COLLECTION, currentUser.id),
+              {
+                id: currentUser.id,
+                name: currentUser.name,
+                isHost: Boolean(currentUser.isHost),
+                tabSessionId: TAB_SESSION_ID,
+                heartbeat: hb,
+                lastSeen: hb,
+              },
+              { merge: true }
+            );
+          } catch (err) {
+            // Ignore transient heartbeat errors
+          }
+        }
+      }, HEARTBEAT_INTERVAL_MS);
+
+      // Re-evaluate online users & purge disconnected ghosts every 2 seconds
+      presenceReaperTimer = setInterval(async () => {
+        const now = Date.now();
+        let changed = false;
+
+        for (const [pid, player] of Object.entries(playersMap)) {
+          if (currentUser && pid === currentUser.id) continue;
+          const tracker = localPresenceTracker[pid];
+          if (!tracker) continue;
+
+          const elapsed = now - tracker.localReceivedAt;
+          if (elapsed > OFFLINE_TIMEOUT_MS) {
+            changed = true;
+          }
+          // Purge completely disconnected ghost records after 14s
+          if (elapsed > STALE_CLEANUP_MS) {
+            delete playersMap[pid];
+            delete localPresenceTracker[pid];
+            changed = true;
+            if (db) {
+              deleteDoc(doc(db, PLAYERS_COLLECTION, pid)).catch(() => {});
+            }
+          }
+        }
+
+        if (changed) {
+          onStateUpdated();
+        }
+      }, 2000);
+    }
+
+    // =========================================================================
+    // 9. LOCAL FALLBACK STORAGE SYNC
     // =========================================================================
     function readLocalFallback() {
       try {
@@ -699,11 +870,16 @@
         const parsed = JSON.parse(raw);
         if (!isCloudConnected) {
           if (parsed.roomState) roomState = parsed.roomState;
-          if (parsed.playersMap) playersMap = parsed.playersMap;
+          if (parsed.playersMap) {
+            playersMap = parsed.playersMap;
+            Object.values(playersMap).forEach((p) => {
+              recordPresenceHeartbeat(p.id, p.heartbeat || p.lastSeen || 1);
+            });
+          }
           onStateUpdated();
         }
       } catch (e) {
-        // Ignore storage errors
+        // Ignore
       }
     }
 
@@ -713,7 +889,7 @@
         localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify(payload));
         if (bc) bc.postMessage(payload);
       } catch (e) {
-        // Ignore storage errors
+        // Ignore
       }
     }
 
@@ -721,7 +897,12 @@
       bc.onmessage = (event) => {
         if (!isCloudConnected && event.data) {
           if (event.data.roomState) roomState = event.data.roomState;
-          if (event.data.playersMap) playersMap = event.data.playersMap;
+          if (event.data.playersMap) {
+            playersMap = event.data.playersMap;
+            Object.values(playersMap).forEach((p) => {
+              recordPresenceHeartbeat(p.id, p.heartbeat || p.lastSeen || 1);
+            });
+          }
           onStateUpdated();
         }
       };
@@ -734,12 +915,11 @@
     });
 
     // =========================================================================
-    // 8. FIREBASE INITIALIZATION & REAL-TIME LISTENERS
+    // 10. FIREBASE INITIALIZATION & REAL-TIME LISTENERS
     // =========================================================================
     function initFirebaseRealtime() {
       try {
         const app = initializeApp(firebaseConfig);
-        // experimentalAutoDetectLongPolling ensures reliable sync on mobile 4G/5G & restrictive Wi-Fi
         db = initializeFirestore(app, {
           experimentalAutoDetectLongPolling: true,
         });
@@ -747,7 +927,7 @@
         const roomRef = doc(db, ROOM_COLLECTION, ROOM_DOC_ID);
         const playersColRef = collection(db, PLAYERS_COLLECTION);
 
-        // Listen to Room State (status, roundId)
+        // Listen to Room State
         onSnapshot(
           roomRef,
           (snap) => {
@@ -759,7 +939,6 @@
                 roundId: Number(data.roundId) || 1,
               };
             } else {
-              // Create default room doc if not yet created
               setDoc(roomRef, { status: "waiting", roundId: 1 }, { merge: true }).catch(() => {});
             }
             onStateUpdated();
@@ -782,9 +961,22 @@
           (querySnap) => {
             setConnectionStatus(true, "Trực tuyến • Đã đồng bộ Cloud");
             const nextMap = {};
+            const seenIds = new Set();
+
             querySnap.forEach((docSnap) => {
-              nextMap[docSnap.id] = { id: docSnap.id, ...docSnap.data() };
+              const data = { id: docSnap.id, ...docSnap.data() };
+              nextMap[docSnap.id] = data;
+              seenIds.add(docSnap.id);
+              recordPresenceHeartbeat(docSnap.id, data.heartbeat || data.lastSeen || 1);
             });
+
+            // Clean up local tracker for deleted docs
+            Object.keys(localPresenceTracker).forEach((pid) => {
+              if (!seenIds.has(pid)) {
+                delete localPresenceTracker[pid];
+              }
+            });
+
             playersMap = nextMap;
             onStateUpdated();
           },
@@ -803,16 +995,25 @@
     }
 
     // =========================================================================
-    // 9. DATA MUTATIONS (CLOUD + LOCAL)
+    // 11. DATA MUTATIONS (CLOUD + LOCAL)
     // =========================================================================
     async function upsertPlayer(playerData) {
-      playersMap[playerData.id] = { ...playersMap[playerData.id], ...playerData };
+      const now = Date.now();
+      const enriched = {
+        ...playersMap[playerData.id],
+        ...playerData,
+        tabSessionId: TAB_SESSION_ID,
+        heartbeat: now,
+        lastSeen: now,
+      };
+      playersMap[playerData.id] = enriched;
+      recordPresenceHeartbeat(playerData.id, now);
       writeLocalFallback();
       onStateUpdated();
 
       if (db) {
         try {
-          await setDoc(doc(db, PLAYERS_COLLECTION, playerData.id), playerData, { merge: true });
+          await setDoc(doc(db, PLAYERS_COLLECTION, playerData.id), enriched, { merge: true });
         } catch (err) {
           console.warn("Failed to write player to Firestore:", err);
           if (err && err.code === "permission-denied") {
@@ -831,14 +1032,18 @@
         id: currentUser.id,
         name: currentUser.name,
         isHost: Boolean(currentUser.isHost),
+        tabSessionId: TAB_SESSION_ID,
         answeredCount,
         correctCount,
         finished,
         lastScoreAt: correctCount > prevCorrect ? now : existing.lastScoreAt || now,
+        heartbeat: now,
+        lastSeen: now,
         updatedAt: now,
       };
 
       playersMap[currentUser.id] = { ...existing, ...updatedFields };
+      recordPresenceHeartbeat(currentUser.id, now);
       writeLocalFallback();
       onStateUpdated();
 
@@ -852,6 +1057,7 @@
     }
 
     async function hostStartRound() {
+      if (!currentUser || !currentUser.isHost) return;
       roomState.status = "playing";
       writeLocalFallback();
       onStateUpdated();
@@ -870,10 +1076,10 @@
     }
 
     async function hostResetRound() {
+      if (!currentUser || !currentUser.isHost) return;
       const nextRoundId = (Number(roomState.roundId) || 1) + 1;
       roomState = { status: "waiting", roundId: nextRoundId };
 
-      // Reset all players' scores to 0/5 while keeping them in the room
       Object.keys(playersMap).forEach((pid) => {
         playersMap[pid] = {
           ...playersMap[pid],
@@ -912,8 +1118,10 @@
     }
 
     async function hostClearEntireRoom() {
+      if (!currentUser || !currentUser.isHost) return;
       roomState = { status: "waiting", roundId: 1 };
       playersMap = {};
+      Object.keys(localPresenceTracker).forEach((k) => delete localPresenceTracker[k]);
       writeLocalFallback();
 
       if (db) {
@@ -930,7 +1138,6 @@
         }
       }
 
-      // Reset current user session cleanly so entry modal reopens
       sessionStorage.removeItem(SESSION_USER_KEY);
       currentUser = null;
       activeRoundHandled = null;
@@ -948,15 +1155,25 @@
     }
 
     // =========================================================================
-    // 10. UI RENDERING & SYNCHRONIZATION
+    // 12. UI RENDERING & SYNCHRONIZATION
     // =========================================================================
     function syncHeaderAndRoles() {
+      const hostTakenByOther = isAnotherHostActive();
+
+      if (hostOccupiedHint) {
+        if (hostTakenByOther && selectedEntryRole === "host") {
+          hostOccupiedHint.classList.remove("hidden");
+        } else {
+          hostOccupiedHint.classList.add("hidden");
+        }
+      }
+
       if (!currentUser) {
         currentUserPill.classList.add("hidden");
         currentUserPill.classList.remove("flex");
         hostToolbar.classList.add("hidden");
         waitingHostAction.classList.add("hidden");
-        btnHostModalLabel.textContent = "Quyền Host";
+        btnHostModalLabel.textContent = hostTakenByOther ? "Đã có 1 Host" : "Quyền Host";
         return;
       }
 
@@ -973,14 +1190,13 @@
         headerHostBadge.classList.add("hidden");
         hostToolbar.classList.add("hidden");
         waitingHostAction.classList.add("hidden");
-        btnHostModalLabel.textContent = "Quyền Host";
+        btnHostModalLabel.textContent = hostTakenByOther ? "Đã có 1 Host" : "Quyền Host";
       }
     }
 
-    function getSortedPlayersAll() {
-      const list = Object.values(playersMap);
+    function getSortedOnlinePlayersAll() {
+      const list = getOnlinePlayersList();
       return list.sort((a, b) => {
-        // Put current user first, then Host, then join order
         if (currentUser) {
           if (a.id === currentUser.id) return -1;
           if (b.id === currentUser.id) return 1;
@@ -991,14 +1207,13 @@
       });
     }
 
-    function getTop5Players() {
-      const list = Object.values(playersMap);
+    function getTop5OnlinePlayers() {
+      const list = getOnlinePlayersList();
       return list
         .sort((a, b) => {
           const scoreA = Number(a.correctCount) || 0;
           const scoreB = Number(b.correctCount) || 0;
           if (scoreB !== scoreA) return scoreB - scoreA;
-          // Whoever reached that score earlier ranks higher
           const timeA = a.lastScoreAt || a.joinedAt || Number.MAX_SAFE_INTEGER;
           const timeB = b.lastScoreAt || b.joinedAt || Number.MAX_SAFE_INTEGER;
           return timeA - timeB;
@@ -1007,14 +1222,17 @@
     }
 
     function renderLeftPlayersProgress() {
-      const players = getSortedPlayersAll();
-      totalPlayersBadge.textContent = `${players.length} người`;
-      waitingPlayerCount.textContent = `${players.length} người`;
+      const players = getSortedOnlinePlayersAll();
+      const onlineCount = players.length;
 
-      if (players.length === 0) {
+      headerOnlineCount.textContent = onlineCount;
+      totalPlayersBadge.textContent = `${onlineCount} online`;
+      waitingPlayerCount.textContent = `${onlineCount} người`;
+
+      if (onlineCount === 0) {
         playersProgressList.innerHTML = `
           <div class="text-center py-8 text-xs text-slate-500">
-            Chưa có người chơi nào trong phòng.
+            Chưa có người chơi nào đang có mặt.
           </div>
         `;
         return;
@@ -1042,14 +1260,17 @@
             }">
               <div class="flex items-center justify-between gap-2 mb-2">
                 <div class="flex items-center gap-2 min-w-0">
-                  <div class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${
-                    p.isHost
-                      ? "bg-amber-500/20 text-amber-300 border border-amber-500/30"
-                      : isMe
-                      ? "bg-indigo-600 text-white"
-                      : "bg-slate-800 text-slate-300"
-                  }">
-                    ${escapeHtml(initial)}
+                  <div class="relative shrink-0">
+                    <div class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold ${
+                      p.isHost
+                        ? "bg-amber-500/20 text-amber-300 border border-amber-500/30"
+                        : isMe
+                        ? "bg-indigo-600 text-white"
+                        : "bg-slate-800 text-slate-300"
+                    }">
+                      ${escapeHtml(initial)}
+                    </div>
+                    <span title="Đang trực tuyến" class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#0f1626]"></span>
                   </div>
                   <div class="truncate">
                     <div class="flex items-center gap-1.5">
@@ -1081,7 +1302,7 @@
     }
 
     function renderRightTop5Leaderboard() {
-      const top5 = getTop5Players();
+      const top5 = getTop5OnlinePlayers();
 
       if (top5.length === 0) {
         top5LeaderboardList.innerHTML = `
@@ -1144,7 +1365,6 @@
       waitingRoundNumber.textContent = roundId;
       activeRoundNumber.textContent = roundId;
 
-      // Detect if Host reset to a new round
       if (activeRoundHandled !== roundId) {
         activeRoundHandled = roundId;
         currentQuestionIndex = 0;
@@ -1183,7 +1403,6 @@
       questionCounterBadge.textContent = `Câu ${currentQuestionIndex + 1} / ${QUIZ_QUESTIONS.length}`;
       currentScoreLive.textContent = correctCountSoFar;
 
-      // Render 5-step progress bar
       questionStepBar.innerHTML = QUIZ_QUESTIONS.map((_, idx) => {
         let cls = "bg-slate-800";
         if (userAnswers[idx]) {
@@ -1196,7 +1415,6 @@
 
       questionText.textContent = q.question;
 
-      // Render Options
       optionsContainer.innerHTML = q.options
         .map((opt) => {
           const isAnswered = chosenKey !== null;
@@ -1242,7 +1460,6 @@
         })
         .join("");
 
-      // Attach option click listeners
       if (chosenKey === null) {
         document.querySelectorAll(".quiz-option-btn").forEach((btn) => {
           btn.addEventListener("click", () => handleSelectOption(btn.dataset.optionKey));
@@ -1278,8 +1495,7 @@
 
       summaryCorrectCount.textContent = correctCount;
 
-      // Find current rank across all players
-      const allRanked = Object.values(playersMap).sort((a, b) => {
+      const allRanked = getOnlinePlayersList().sort((a, b) => {
         const sA = Number(a.correctCount) || 0;
         const sB = Number(b.correctCount) || 0;
         if (sB !== sA) return sB - sA;
@@ -1308,13 +1524,14 @@
     }
 
     function onStateUpdated() {
+      syncHeaderAndRoles();
       renderLeftPlayersProgress();
       renderRightTop5Leaderboard();
       renderCenterStage();
     }
 
     // =========================================================================
-    // 11. EVENT LISTENERS (ENTRY, HOST AUTH, GAME CONTROLS)
+    // 13. EVENT LISTENERS (ENTRY, SINGLE-HOST AUTH, GAME CONTROLS)
     // =========================================================================
     function switchEntryRoleTab(role) {
       selectedEntryRole = role;
@@ -1324,17 +1541,22 @@
         tabHostRole.className = "py-2 px-3 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 shadow transition cursor-pointer";
         tabPlayerRole.className = "py-2 px-3 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer";
         entryHostPasswordGroup.classList.remove("hidden");
+        if (isAnotherHostActive()) {
+          hostOccupiedHint.classList.remove("hidden");
+        } else {
+          hostOccupiedHint.classList.add("hidden");
+        }
       } else {
         tabPlayerRole.className = "py-2 px-3 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow transition cursor-pointer";
         tabHostRole.className = "py-2 px-3 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer";
         entryHostPasswordGroup.classList.add("hidden");
+        hostOccupiedHint.classList.add("hidden");
       }
     }
 
     tabPlayerRole.addEventListener("click", () => switchEntryRoleTab("player"));
     tabHostRole.addEventListener("click", () => switchEntryRoleTab("host"));
 
-    // Auto-switch to Host tab if user types the Host username in Player tab
     inputDisplayName.addEventListener("input", () => {
       const val = inputDisplayName.value.trim().toLowerCase();
       if (selectedEntryRole === "player" && val === HOST_USERNAME) {
@@ -1371,6 +1593,14 @@
           return;
         }
       } else {
+        // Enforce strictly 1 active Host
+        if (isAnotherHostActive()) {
+          entryErrorMsg.textContent =
+            "Phòng hiện đã có 1 Chủ phòng (phvyy) đang trực tuyến. Chỉ cho phép duy nhất 1 Chủ phòng cùng lúc!";
+          entryErrorMsg.classList.remove("hidden");
+          return;
+        }
+
         const enteredPass = inputHostPassword.value.trim();
         if (normalizedName !== HOST_USERNAME || enteredPass !== HOST_PASSWORD) {
           entryErrorMsg.textContent = "Tên tài khoản hoặc mật khẩu Chủ phòng không chính xác.";
@@ -1382,11 +1612,14 @@
 
       const isHost = selectedEntryRole === "host";
       const displayName = isHost ? HOST_USERNAME : rawName;
+      const assignedId = isHost ? HOST_DOC_ID : generatePlayerId();
+
       const newUser = {
-        id: generatePlayerId(),
+        id: assignedId,
         name: displayName,
         isHost,
         joinedAt: Date.now(),
+        tabSessionId: TAB_SESSION_ID,
       };
 
       currentUser = newUser;
@@ -1442,6 +1675,11 @@
         upgradeHostForm.classList.remove("hidden");
         upgradeHostUsername.value = "";
         upgradeHostPassword.value = "";
+        if (isAnotherHostActive()) {
+          upgradeHostError.textContent =
+            "Phòng hiện đã có 1 Chủ phòng (phvyy) đang hoạt động. Bạn không thể đăng nhập thêm Chủ phòng thứ 2.";
+          upgradeHostError.classList.remove("hidden");
+        }
       }
       hostAuthModal.classList.remove("hidden");
     });
@@ -1458,6 +1696,13 @@
       e.preventDefault();
       upgradeHostError.classList.add("hidden");
 
+      if (isAnotherHostActive()) {
+        upgradeHostError.textContent =
+          "Phòng hiện đã có 1 Chủ phòng (phvyy) đang trực tuyến. Chỉ cho phép duy nhất 1 Chủ phòng!";
+        upgradeHostError.classList.remove("hidden");
+        return;
+      }
+
       const uName = upgradeHostUsername.value.trim().toLowerCase();
       const uPass = upgradeHostPassword.value.trim();
 
@@ -1468,60 +1713,108 @@
       }
 
       if (!currentUser) return;
+
+      // Remove old regular player record so no duplicate remains
+      const oldPlayerId = currentUser.id;
+      const prevStats = playersMap[oldPlayerId] || {};
+      if (oldPlayerId !== HOST_DOC_ID) {
+        delete playersMap[oldPlayerId];
+        delete localPresenceTracker[oldPlayerId];
+        if (db) {
+          deleteDoc(doc(db, PLAYERS_COLLECTION, oldPlayerId)).catch(() => {});
+        }
+      }
+
+      currentUser.id = HOST_DOC_ID;
       currentUser.name = HOST_USERNAME;
       currentUser.isHost = true;
+      currentUser.tabSessionId = TAB_SESSION_ID;
       sessionStorage.setItem(SESSION_USER_KEY, JSON.stringify(currentUser));
 
       closeHostAuthModal();
       syncHeaderAndRoles();
+
       await upsertPlayer({
-        id: currentUser.id,
-        name: currentUser.name,
+        id: HOST_DOC_ID,
+        name: HOST_USERNAME,
         isHost: true,
+        answeredCount: Number(prevStats.answeredCount) || 0,
+        correctCount: Number(prevStats.correctCount) || 0,
+        finished: Boolean(prevStats.finished),
+        joinedAt: currentUser.joinedAt || Date.now(),
+        lastScoreAt: prevStats.lastScoreAt || null,
       });
     });
 
     document.getElementById("btnLeaveHostRole").addEventListener("click", async () => {
       if (!currentUser) return;
+
+      const prevStats = playersMap[HOST_DOC_ID] || {};
+      delete playersMap[HOST_DOC_ID];
+      delete localPresenceTracker[HOST_DOC_ID];
+      if (db) {
+        deleteDoc(doc(db, PLAYERS_COLLECTION, HOST_DOC_ID)).catch(() => {});
+      }
+
+      const newPlayerId = generatePlayerId();
+      currentUser.id = newPlayerId;
+      currentUser.name = "Người chơi";
       currentUser.isHost = false;
       sessionStorage.setItem(SESSION_USER_KEY, JSON.stringify(currentUser));
 
       closeHostAuthModal();
       syncHeaderAndRoles();
+
       await upsertPlayer({
-        id: currentUser.id,
+        id: newPlayerId,
         name: currentUser.name,
         isHost: false,
+        answeredCount: Number(prevStats.answeredCount) || 0,
+        correctCount: Number(prevStats.correctCount) || 0,
+        finished: Boolean(prevStats.finished),
+        joinedAt: currentUser.joinedAt || Date.now(),
+        lastScoreAt: prevStats.lastScoreAt || null,
       });
     });
 
     // =========================================================================
-    // 12. BOOTSTRAP ON LOAD
+    // 14. BOOTSTRAP ON LOAD
     // =========================================================================
     function bootstrap() {
       readLocalFallback();
       initFirebaseRealtime();
+      startPresenceEngine();
 
-      // Restore session if user refreshed the page in the same browser tab
       try {
         const savedSession = sessionStorage.getItem(SESSION_USER_KEY);
         if (savedSession) {
           const parsedUser = JSON.parse(savedSession);
           if (parsedUser && parsedUser.id && parsedUser.name) {
-            currentUser = parsedUser;
+            currentUser = {
+              ...parsedUser,
+              tabSessionId: TAB_SESSION_ID,
+            };
             entryModal.classList.add("hidden");
             syncHeaderAndRoles();
-            upsertPlayer({
+
+            const payload = {
               id: currentUser.id,
               name: currentUser.name,
               isHost: Boolean(currentUser.isHost),
               joinedAt: currentUser.joinedAt || Date.now(),
-            });
+            };
+            upsertPlayer(payload);
+            // Re-confirm registration after 600ms in case an unload DELETE from page refresh arrived slightly late
+            setTimeout(() => {
+              if (currentUser && currentUser.id === payload.id) {
+                upsertPlayer(payload);
+              }
+            }, 600);
             return;
           }
         }
       } catch (e) {
-        // Ignore session parse errors
+        // Ignore
       }
 
       inputDisplayName.focus();
