@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AuditQuiz Live — Trắc Nghiệm Kiểm Toán Trực Tuyến</title>
+  <title>AuditQuiz Live — Thử Thách Kiểm Toán Trực Tuyến</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter -->
@@ -13,17 +13,11 @@
 
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
             sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-          },
-          colors: {
-            navy: {
-              800: '#1e3a8a',
-              900: '#0f172a',
-              950: '#090e1a',
-            }
           }
         }
       }
@@ -33,11 +27,10 @@
   <style>
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #f1f5f9;
-      color: #0f172a;
+      background-color: #090d16;
+      color: #f1f5f9;
     }
 
-    /* Hiệu ứng xuất hiện mượt mà */
     @keyframes fadeSlideUp {
       from {
         opacity: 0;
@@ -61,89 +54,81 @@
     }
 
     .animate-fade-slide {
-      animation: fadeSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: fadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     .animate-pop-in {
-      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: popIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    /* Thanh cuộn tinh gọn cho danh sách người chơi */
+    /* Thanh cuộn tối giản cho Dark Mode */
     .custom-scrollbar::-webkit-scrollbar {
       width: 6px;
     }
     .custom-scrollbar::-webkit-scrollbar-track {
-      background: #f8fafc;
+      background: rgba(15, 23, 42, 0.6);
       border-radius: 9999px;
     }
     .custom-scrollbar::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
+      background: #334155;
       border-radius: 9999px;
     }
     .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-      background: #94a3b8;
+      background: #475569;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-slate-100 text-slate-900 antialiased selection:bg-blue-600 selection:text-white">
+<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100 antialiased selection:bg-blue-600 selection:text-white">
 
-  <!-- ==================== MODAL BẮT BUỘC NHẬP TÊN ==================== -->
-  <div id="entry-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-md transition-opacity duration-300">
-    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-pop-in">
-      <!-- Header Banner -->
-      <div class="bg-gradient-to-br from-slate-900 via-blue-900 to-blue-800 px-6 py-7 text-white text-center relative overflow-hidden">
-        <div class="absolute -top-10 -right-10 w-36 h-36 bg-blue-500/20 rounded-full blur-2xl"></div>
-        <div class="absolute -bottom-10 -left-10 w-36 h-36 bg-indigo-500/20 rounded-full blur-2xl"></div>
+  <!-- ==================== MODAL BẮT BUỘC NHẬP TÊN (MỞ SẴN, 0 GIÂY CHỜ) ==================== -->
+  <div id="entry-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md transition-opacity duration-300">
+    <div class="w-full max-w-md bg-slate-900 rounded-2xl shadow-2xl border border-slate-800 overflow-hidden animate-pop-in">
+      <!-- Banner đầu hộp thoại -->
+      <div class="bg-gradient-to-br from-blue-950 via-blue-900 to-indigo-900 px-6 py-7 text-white text-center relative overflow-hidden border-b border-blue-800/50">
+        <div class="absolute -top-12 -right-12 w-40 h-40 bg-blue-400/15 rounded-full blur-2xl"></div>
+        <div class="absolute -bottom-12 -left-12 w-40 h-40 bg-indigo-400/15 rounded-full blur-2xl"></div>
         <div class="relative z-10 flex flex-col items-center">
           <div class="w-14 h-14 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center mb-3 shadow-inner">
             <svg class="w-8 h-8 text-blue-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
             </svg>
           </div>
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/25 text-blue-200 border border-blue-400/30 mb-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/20 text-blue-200 border border-blue-400/30 mb-2">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
             Phòng thi trực tuyến • Thời gian thực
           </span>
-          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Thử Thách Kiểm Toán</h1>
-          <p class="text-blue-200 text-xs sm:text-sm mt-1">5 câu hỏi trắc nghiệm • Đua top bảng xếp hạng trực tiếp</p>
+          <h1 class="text-2xl font-extrabold tracking-tight text-white">Thử Thách Kiểm Toán</h1>
+          <p class="text-blue-200/90 text-xs sm:text-sm mt-1">5 câu hỏi trắc nghiệm • Đua top bảng xếp hạng trực tiếp</p>
         </div>
       </div>
 
-      <!-- Form nhập tên -->
+      <!-- Form nhập tên - luôn sẵn sàng bấm ngay -->
       <form id="join-form" class="p-6 space-y-4" novalidate>
         <div>
-          <label for="player-name-input" class="block text-sm font-semibold text-slate-700 mb-1.5">
-            Tên hiển thị của bạn <span class="text-rose-500">*</span>
+          <label for="player-name-input" class="block text-sm font-semibold text-slate-200 mb-2">
+            Tên hiển thị của bạn <span class="text-rose-400">*</span>
           </label>
           <input
             type="text"
             id="player-name-input"
             maxlength="32"
             autocomplete="off"
+            autofocus
             placeholder="Nhập họ tên hoặc biệt danh của bạn..."
-            class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50 text-slate-900 placeholder-slate-400 font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition"
+            class="w-full px-4 py-3.5 rounded-xl border border-slate-700 bg-slate-950/90 text-white placeholder-slate-500 font-medium focus:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
           />
-          <p id="name-error-msg" class="hidden mt-1.5 text-xs font-medium text-rose-600 flex items-center gap-1">
+          <p id="name-error-msg" class="hidden mt-2 text-xs font-medium text-rose-400 flex items-center gap-1.5">
             <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
               <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
             </svg>
-            <span id="name-error-text">Vui lòng nhập tên của bạn trước khi vào phòng chơi.</span>
+            <span id="name-error-text">Vui lòng nhập tên hiển thị của bạn trước khi vào phòng.</span>
           </p>
-        </div>
-
-        <div id="auth-status-banner" class="flex items-center justify-center gap-2 text-xs text-slate-500 bg-slate-100 py-2 px-3 rounded-xl">
-          <svg id="auth-spinner" class="w-4 h-4 animate-spin text-blue-600" fill="none" viewBox="0 0 24 24">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
-          </svg>
-          <span id="auth-status-text">Đang kết nối máy chủ phòng chơi...</span>
         </div>
 
         <button
           type="submit"
           id="join-submit-btn"
-          disabled
-          class="w-full py-3.5 px-5 rounded-xl bg-blue-700 hover:bg-blue-800 active:bg-blue-900 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold text-sm sm:text-base shadow-lg shadow-blue-700/25 transition flex items-center justify-center gap-2"
+          class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-lg shadow-blue-600/25 transition flex items-center justify-center gap-2 cursor-pointer"
         >
           <span>Vào phòng chơi</span>
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -155,29 +140,29 @@
   </div>
 
   <!-- ==================== MODAL XÁC NHẬN XÓA DỮ LIỆU PHÒNG ==================== -->
-  <div id="reset-room-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm">
-    <div class="w-full max-w-sm bg-white rounded-2xl shadow-2xl border border-slate-200 p-6 animate-pop-in">
-      <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mb-4">
+  <div id="reset-room-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="w-full max-w-sm bg-slate-900 rounded-2xl shadow-2xl border border-slate-800 p-6 animate-pop-in">
+      <div class="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center mb-4">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
         </svg>
       </div>
-      <h3 class="text-lg font-bold text-slate-900">Xóa toàn bộ dữ liệu phòng?</h3>
-      <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
-        Thao tác này sẽ xóa toàn bộ danh sách người chơi và điểm số hiện tại trong phòng để bắt đầu lượt chơi mới cho cả nhóm.
+      <h3 class="text-lg font-bold text-white">Xóa toàn bộ dữ liệu phòng?</h3>
+      <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">
+        Thao tác này sẽ làm mới toàn bộ bảng xếp hạng và danh sách người chơi hiện tại để bắt đầu lượt thi mới cho cả nhóm.
       </p>
       <div class="mt-6 flex items-center justify-end gap-2.5">
         <button
           type="button"
           id="cancel-reset-room-btn"
-          class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm transition"
+          class="px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition"
         >
           Hủy bỏ
         </button>
         <button
           type="button"
           id="confirm-reset-room-btn"
-          class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm shadow-md shadow-rose-600/20 transition flex items-center gap-1.5"
+          class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold text-sm shadow-md shadow-rose-600/20 transition flex items-center gap-1.5"
         >
           <span>Xóa dữ liệu phòng</span>
         </button>
@@ -186,30 +171,31 @@
   </div>
 
   <!-- ==================== THÔNG BÁO TOAST GỌN NHẸ ==================== -->
-  <div id="toast-banner" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-xl border border-slate-700 flex items-center gap-2 animate-fade-slide">
+  <div id="toast-banner" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-800 text-slate-100 text-xs sm:text-sm font-medium shadow-2xl border border-slate-700 flex items-center gap-2 animate-fade-slide">
     <span class="w-2 h-2 rounded-full bg-blue-400"></span>
     <span id="toast-message">Thông báo</span>
   </div>
 
   <!-- ==================== THANH TIÊU ĐỀ (HEADER) ==================== -->
-  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
+  <header class="bg-slate-900/95 backdrop-blur-md text-white border-b border-slate-800 sticky top-0 z-30 shadow-lg">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-      <!-- Logo & Tên Ứng Dụng -->
+      <!-- Logo & Tên Ứng Dụng + Trạng thái kết nối -->
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shrink-0 shadow-inner border border-blue-400/30">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center shrink-0 shadow-inner border border-blue-400/30">
           <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
           </svg>
         </div>
         <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">AuditQuiz Live</h1>
-            <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-              Trực tuyến
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate">AuditQuiz Live</h1>
+            <!-- Pill trạng thái kết nối Hybrid Sync -->
+            <span id="connection-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              <span id="connection-status-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+              <span id="connection-status-label">Đang đồng bộ...</span>
             </span>
           </div>
-          <p class="text-[11px] sm:text-xs text-slate-400 truncate">Mini Game Trắc Nghiệm Kiểm Toán Nhiều Người Chơi</p>
+          <p class="hidden sm:block text-xs text-slate-400 truncate">Thử Thách Kiểm Toán • Trắc Nghiệm Nhiều Người Chơi</p>
         </div>
       </div>
 
@@ -245,53 +231,52 @@
     </div>
   </header>
 
-  <!-- ==================== BỐ CỤC CHÍNH 3 CỘT ==================== -->
+  <!-- ==================== BỐ CỤC CHÍNH 3 CỘT RESPONSIVE ==================== -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-      <!-- ==================== CỘT TRÁI: BẢNG TIẾN ĐỘ NGƯỜI CHƠI ==================== -->
-      <section aria-label="Bảng tiến độ người chơi" class="lg:col-span-3 order-2 lg:order-1 bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
-        <div class="px-5 py-4 bg-gradient-to-r from-slate-900 to-blue-950 text-white flex items-center justify-between">
+      <!-- ==================== CỘT BÊN TRÁI: TIẾN ĐỘ NGƯỜI CHƠI ==================== -->
+      <section aria-label="Tiến Độ Người Chơi" class="lg:col-span-3 order-2 lg:order-1 bg-slate-900 rounded-2xl shadow-xl border border-slate-800 overflow-hidden">
+        <div class="px-5 py-4 bg-gradient-to-r from-slate-900 to-blue-950/80 border-b border-slate-800 flex items-center justify-between">
           <div class="flex items-center gap-2">
-            <svg class="w-5 h-5 text-blue-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg class="w-5 h-5 text-blue-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
-            <h2 class="font-bold text-sm sm:text-base tracking-tight">Tiến Độ Người Chơi</h2>
+            <h2 class="font-bold text-sm sm:text-base tracking-tight text-white">Tiến Độ Người Chơi</h2>
           </div>
-          <span id="total-players-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-500/25 text-blue-200 border border-blue-400/30">
+          <span id="total-players-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30">
             0 người
           </span>
         </div>
 
-        <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200/80 text-[11px] font-medium text-slate-500 flex items-center justify-between">
+        <div class="px-4 py-2.5 bg-slate-950/50 border-b border-slate-800/80 text-[11px] font-medium text-slate-400 flex items-center justify-between">
           <span>Danh sách trong phòng</span>
           <span>Số câu đã làm</span>
         </div>
 
         <div id="players-progress-list" class="p-3 space-y-2.5 max-h-[380px] lg:max-h-[calc(100vh-220px)] overflow-y-auto custom-scrollbar">
-          <!-- Danh sách người chơi được render tự động qua JS -->
-          <div class="text-center py-8 text-sm text-slate-400">
-            Đang tải danh sách người chơi...
+          <div class="text-center py-8 text-sm text-slate-500">
+            Chưa có người chơi nào trong phòng
           </div>
         </div>
       </section>
 
-      <!-- ==================== CỘT TRUNG TÂM: KHU VỰC TRẢ LỜI CÂU HỎI ==================== -->
-      <section aria-label="Khu vực trả lời câu hỏi" class="lg:col-span-6 order-1 lg:order-2 bg-white rounded-2xl shadow-md border border-slate-200/90 overflow-hidden">
+      <!-- ==================== CỘT Ở GIỮA: KHU VỰC CÂU HỎI TRẮC NGHIỆM ==================== -->
+      <section aria-label="Khu Vực Câu Hỏi Trắc Nghiệm" class="lg:col-span-6 order-1 lg:order-2 bg-slate-900 rounded-2xl shadow-xl border border-slate-800 overflow-hidden">
         <!-- Thanh trạng thái câu hỏi & điểm cá nhân -->
-        <div id="quiz-header-bar" class="px-5 sm:px-7 py-4 bg-slate-50 border-b border-slate-200">
+        <div id="quiz-header-bar" class="px-5 sm:px-7 py-4 bg-slate-950/60 border-b border-slate-800">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div class="flex items-center gap-2">
-              <span id="question-step-badge" class="px-3 py-1 rounded-xl bg-blue-900 text-white text-xs sm:text-sm font-bold shadow-sm">
+              <span id="question-step-badge" class="px-3 py-1 rounded-xl bg-blue-600 text-white text-xs sm:text-sm font-bold shadow-sm">
                 Câu 1 / 5
               </span>
-              <span id="current-player-greeting" class="text-xs sm:text-sm font-semibold text-slate-600 truncate max-w-[160px] sm:max-w-[220px]">
+              <span id="current-player-greeting" class="text-xs sm:text-sm font-semibold text-slate-300 truncate max-w-[160px] sm:max-w-[230px]">
                 Người chơi: —
               </span>
             </div>
 
-            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-bold">
-              <svg class="w-4 h-4 text-emerald-600" fill="currentColor" viewBox="0 0 20 20">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs sm:text-sm font-bold">
+              <svg class="w-4 h-4 text-emerald-400" fill="currentColor" viewBox="0 0 20 20">
                 <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
               </svg>
               <span>Điểm của bạn: <span id="personal-score-text">0/5</span></span>
@@ -300,28 +285,28 @@
 
           <!-- Thanh tiến trình 5 bước -->
           <div class="grid grid-cols-5 gap-1.5" id="progress-segments">
-            <div class="h-2 rounded-full bg-blue-600 transition-all duration-300"></div>
-            <div class="h-2 rounded-full bg-slate-200 transition-all duration-300"></div>
-            <div class="h-2 rounded-full bg-slate-200 transition-all duration-300"></div>
-            <div class="h-2 rounded-full bg-slate-200 transition-all duration-300"></div>
-            <div class="h-2 rounded-full bg-slate-200 transition-all duration-300"></div>
+            <div class="h-2 rounded-full bg-blue-500 transition-all duration-300"></div>
+            <div class="h-2 rounded-full bg-slate-800 transition-all duration-300"></div>
+            <div class="h-2 rounded-full bg-slate-800 transition-all duration-300"></div>
+            <div class="h-2 rounded-full bg-slate-800 transition-all duration-300"></div>
+            <div class="h-2 rounded-full bg-slate-800 transition-all duration-300"></div>
           </div>
         </div>
 
         <!-- Màn hình câu hỏi đang làm -->
         <div id="active-question-view" class="p-5 sm:p-7">
           <div class="mb-6">
-            <h2 id="question-text" class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed">
+            <h2 id="question-text" class="text-lg sm:text-xl font-bold text-white leading-relaxed">
               Đang tải câu hỏi...
             </h2>
           </div>
 
           <!-- 4 nút đáp án A, B, C, D -->
           <div id="options-container" class="space-y-3">
-            <!-- Nút đáp án sẽ được tạo bằng JavaScript -->
+            <!-- Render tự động qua JS -->
           </div>
 
-          <!-- Khung giải thích chi tiết (ẩn cho tới khi chọn đáp án) -->
+          <!-- Khung giải thích chi tiết -->
           <div id="explanation-box" class="hidden mt-6 p-4 sm:p-5 rounded-2xl border transition-all animate-fade-slide">
             <div class="flex items-start gap-3">
               <div id="explanation-icon-wrap" class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5">
@@ -333,17 +318,17 @@
                 <div class="flex items-center gap-2 mb-1">
                   <span id="answer-result-label" class="text-sm font-extrabold uppercase tracking-wide">Giải thích</span>
                 </div>
-                <p id="explanation-text" class="text-sm text-slate-700 leading-relaxed"></p>
+                <p id="explanation-text" class="text-sm text-slate-200 leading-relaxed"></p>
               </div>
             </div>
           </div>
 
-          <!-- Nút Câu tiếp theo -->
-          <div id="next-action-bar" class="hidden mt-6 pt-4 border-t border-slate-100 flex justify-end animate-fade-slide">
+          <!-- Nút Câu tiếp theo / Xem kết quả -->
+          <div id="next-action-bar" class="hidden mt-6 pt-4 border-t border-slate-800 flex justify-end animate-fade-slide">
             <button
               type="button"
               id="next-question-btn"
-              class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-blue-700 hover:bg-blue-800 active:bg-blue-900 text-white font-bold text-sm sm:text-base shadow-lg shadow-blue-700/20 transition flex items-center justify-center gap-2"
+              class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-lg shadow-blue-600/25 transition flex items-center justify-center gap-2"
             >
               <span id="next-btn-label">Câu tiếp theo</span>
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -353,33 +338,33 @@
           </div>
         </div>
 
-        <!-- Màn hình tổng kết sau khi hoàn thành cả 5 câu -->
+        <!-- Màn hình hoàn thành 5 câu -->
         <div id="summary-view" class="hidden p-6 sm:p-9 text-center animate-pop-in">
-          <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-blue-600 to-indigo-800 text-white flex items-center justify-center shadow-xl shadow-blue-700/25 mb-5">
+          <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center shadow-xl shadow-blue-600/25 border border-blue-400/30 mb-5">
             <svg class="w-10 h-10 text-amber-300" fill="currentColor" viewBox="0 0 20 20">
               <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
             </svg>
           </div>
 
-          <span class="inline-block px-3.5 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 mb-2">
+          <span class="inline-block px-3.5 py-1 rounded-full text-xs font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30 mb-2">
             Hoàn thành 5/5 câu hỏi
           </span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Tổng Kết Kết Quả</h2>
-          <p id="summary-player-name" class="text-sm font-medium text-slate-500 mt-1">Thí sinh: —</p>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Tổng Kết Kết Quả</h2>
+          <p id="summary-player-name" class="text-sm font-medium text-slate-400 mt-1">Người chơi: —</p>
 
           <!-- Thẻ điểm số lớn -->
-          <div class="mt-6 max-w-sm mx-auto bg-slate-50 rounded-2xl border border-slate-200 p-5">
-            <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Số câu trả lời đúng</div>
+          <div class="mt-6 max-w-sm mx-auto bg-slate-950/80 rounded-2xl border border-slate-800 p-5">
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Số câu trả lời đúng</div>
             <div class="mt-1 flex items-baseline justify-center gap-1">
-              <span id="summary-score-value" class="text-4xl sm:text-5xl font-extrabold text-blue-800">0</span>
-              <span class="text-xl font-bold text-slate-400">/ 5</span>
+              <span id="summary-score-value" class="text-4xl sm:text-5xl font-extrabold text-blue-400">0</span>
+              <span class="text-xl font-bold text-slate-500">/ 5</span>
             </div>
-            <div id="summary-rank-pill" class="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">
+            <div id="summary-rank-pill" class="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold">
               Đang tính thứ hạng...
             </div>
           </div>
 
-          <p id="summary-feedback-text" class="mt-5 text-sm sm:text-base text-slate-600 max-w-md mx-auto leading-relaxed">
+          <p id="summary-feedback-text" class="mt-5 text-sm sm:text-base text-slate-300 max-w-md mx-auto leading-relaxed">
             Chúc mừng bạn đã hoàn thành bài trắc nghiệm Kiểm toán!
           </p>
 
@@ -387,7 +372,7 @@
             <button
               type="button"
               id="play-again-btn"
-              class="px-7 py-3.5 rounded-xl bg-blue-700 hover:bg-blue-800 active:bg-blue-900 text-white font-bold text-sm sm:text-base shadow-lg shadow-blue-700/25 transition flex items-center gap-2"
+              class="px-7 py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-lg shadow-blue-600/25 transition flex items-center gap-2"
             >
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -398,26 +383,25 @@
         </div>
       </section>
 
-      <!-- ==================== CỘT PHẢI: BẢNG XẾP HẠNG TOP 5 DẪN ĐẦU ==================== -->
-      <section aria-label="Bảng xếp hạng Top 5 dẫn đầu" class="lg:col-span-3 order-3 lg:order-3 bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
-        <div class="px-5 py-4 bg-gradient-to-r from-blue-900 to-indigo-900 text-white">
+      <!-- ==================== CỘT BÊN PHẢI: TOP 5 DẪN ĐẦU ==================== -->
+      <section aria-label="Top 5 Dẫn Đầu" class="lg:col-span-3 order-3 lg:order-3 bg-slate-900 rounded-2xl shadow-xl border border-slate-800 overflow-hidden">
+        <div class="px-5 py-4 bg-gradient-to-r from-indigo-950 to-blue-950/90 border-b border-slate-800">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
-              <svg class="w-5 h-5 text-amber-300 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+              <svg class="w-5 h-5 text-amber-400 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                 <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
               </svg>
-              <h2 class="font-bold text-sm sm:text-base tracking-tight">Top 5 Dẫn Đầu</h2>
+              <h2 class="font-bold text-sm sm:text-base tracking-tight text-white">Top 5 Dẫn Đầu</h2>
             </div>
-            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-amber-400/20 text-amber-200 border border-amber-300/30">
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-amber-400/15 text-amber-300 border border-amber-400/30">
               Live
             </span>
           </div>
-          <p class="text-[11px] text-blue-200 mt-0.5">5 người chơi có số câu đúng cao nhất</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">5 người chơi có số câu đúng cao nhất</p>
         </div>
 
         <div id="top5-leaderboard-list" class="p-3.5 space-y-2.5">
-          <!-- Top 5 người chơi dẫn đầu được render tự động qua JS -->
-          <div class="text-center py-8 text-sm text-slate-400">
+          <div class="text-center py-8 text-sm text-slate-500">
             Chưa có dữ liệu xếp hạng
           </div>
         </div>
@@ -426,13 +410,13 @@
     </div>
   </main>
 
-  <!-- ==================== FIREBASE & LOGIC TRÒ CHƠI ==================== -->
+  <!-- ==================== HYBRID SYNC (FIREBASE + BROADCASTCHANNEL) & GAME LOGIC ==================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, updateDoc, deleteDoc, onSnapshot, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    // ==================== BỘ 5 CÂU HỎI BẮT BUỘC ====================
+    // ==================== BỘ 5 CÂU HỎI TRẮC NGHIỆM KIỂM TOÁN ====================
     const QUIZ_QUESTIONS = [
       {
         id: 1,
@@ -497,81 +481,34 @@
     ];
 
     const TOTAL_QUESTIONS = QUIZ_QUESTIONS.length;
-
-    // ==================== KHỞI TẠO FIREBASE ====================
-    const appId = typeof __app_id !== "undefined" ? __app_id : "default-app-id";
-    const firebaseConfig = typeof __firebase_config !== "undefined" ? JSON.parse(__firebase_config) : {};
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-
-    // Tuân thủ RULE 1: Đường dẫn public collection cố định dưới artifacts/{appId}/public/data/{collectionName}
     const PLAYERS_COLLECTION_NAME = "audit_quiz_players";
-    const playersCollectionRef = collection(db, "artifacts", appId, "public", "data", PLAYERS_COLLECTION_NAME);
+    const FIREBASE_TIMEOUT_MS = 2500;
 
-    // ==================== TRẠNG THÁI ỨNG DỤNG ====================
-    let currentUser = null;
-    let playerSessionId = null; // ID duy nhất cho từng phiên/tab người chơi
+    // ==================== BIẾN TRẠNG THÁI CHUNG ====================
+    // Tạo ID phiên ngay lập tức khi tải trang để người chơi bấm "Vào phòng chơi" với 0 giây chờ
+    const randomSuffix = (typeof crypto !== "undefined" && crypto.randomUUID)
+      ? crypto.randomUUID().slice(0, 12)
+      : Math.random().toString(36).substring(2, 14);
+    const playerSessionId = `player_${randomSuffix}`;
+
+    let syncMode = "CONNECTING"; // "CONNECTING" | "CLOUD" | "LOCAL"
+    let firebaseUser = null;
+    let db = null;
+    let auth = null;
+    let playersCollectionRef = null;
+    let appId = typeof __app_id !== "undefined" ? __app_id : "default-app-id";
+
+    // Kho dữ liệu cục bộ hợp nhất cho cả Cloud và BroadcastChannel
+    const playersStateMap = new Map();
+    let broadcastChannel = null;
+
     let playerName = "";
     let hasJoinedRoom = false;
-
     let currentQuestionIndex = 0;
     let answeredCount = 0;
     let correctCount = 0;
     let isCurrentQuestionAnswered = false;
-    let allPlayersCache = [];
     let soundEnabled = true;
-
-    // ==================== ÂM THANH PHẢN HỒI (WEB AUDIO API) ====================
-    let audioCtx = null;
-    function playFeedbackTone(type) {
-      if (!soundEnabled) return;
-      try {
-        if (!audioCtx) {
-          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        }
-        if (audioCtx.state === "suspended") {
-          audioCtx.resume();
-        }
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        if (type === "correct") {
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(523.25, now); // C5
-          osc.frequency.setValueAtTime(659.25, now + 0.09); // E5
-          osc.frequency.setValueAtTime(783.99, now + 0.18); // G5
-          gain.gain.setValueAtTime(0.14, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
-          osc.start(now);
-          osc.stop(now + 0.39);
-        } else if (type === "wrong") {
-          osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(220, now);
-          osc.frequency.linearRampToValueAtTime(165, now + 0.25);
-          gain.gain.setValueAtTime(0.1, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-          osc.start(now);
-          osc.stop(now + 0.3);
-        } else if (type === "complete") {
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(523.25, now);
-          osc.frequency.setValueAtTime(659.25, now + 0.1);
-          osc.frequency.setValueAtTime(783.99, now + 0.2);
-          osc.frequency.setValueAtTime(1046.5, now + 0.32);
-          gain.gain.setValueAtTime(0.15, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
-          osc.start(now);
-          osc.stop(now + 0.56);
-        }
-      } catch (err) {
-        // Bỏ qua nếu trình duyệt chặn audio
-      }
-    }
 
     // ==================== THAM CHIẾU DOM ====================
     const entryModal = document.getElementById("entry-modal");
@@ -579,9 +516,10 @@
     const playerNameInput = document.getElementById("player-name-input");
     const nameErrorMsg = document.getElementById("name-error-msg");
     const nameErrorText = document.getElementById("name-error-text");
-    const joinSubmitBtn = document.getElementById("join-submit-btn");
-    const authSpinner = document.getElementById("auth-spinner");
-    const authStatusText = document.getElementById("auth-status-text");
+
+    const connectionStatusPill = document.getElementById("connection-status-pill");
+    const connectionStatusDot = document.getElementById("connection-status-dot");
+    const connectionStatusLabel = document.getElementById("connection-status-label");
 
     const resetRoomModal = document.getElementById("reset-room-modal");
     const openResetRoomBtn = document.getElementById("open-reset-room-btn");
@@ -622,7 +560,7 @@
     const toastBanner = document.getElementById("toast-banner");
     const toastMessage = document.getElementById("toast-message");
 
-    // ==================== TIỆN ÍCH GIAO DIỆN ====================
+    // ==================== TIỆN ÍCH GIAO DIỆN & ÂM THANH ====================
     let toastTimer = null;
     function showToast(msg) {
       toastMessage.textContent = msg;
@@ -631,6 +569,19 @@
       toastTimer = setTimeout(() => {
         toastBanner.classList.add("hidden");
       }, 3200);
+    }
+
+    function updateConnectionBadge(mode) {
+      syncMode = mode;
+      if (mode === "CLOUD") {
+        connectionStatusPill.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+        connectionStatusDot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse";
+        connectionStatusLabel.textContent = "Trực tuyến (Cloud)";
+      } else if (mode === "LOCAL") {
+        connectionStatusPill.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30";
+        connectionStatusDot.className = "w-1.5 h-1.5 rounded-full bg-sky-400";
+        connectionStatusLabel.textContent = "Phòng cục bộ (Trình duyệt)";
+      }
     }
 
     function escapeHTML(str) {
@@ -645,101 +596,269 @@
       return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
     }
 
-    // ==================== XÁC THỰC FIREBASE (RULE 3) ====================
-    async function initializeAuthentication() {
+    let audioCtx = null;
+    function playFeedbackTone(type) {
+      if (!soundEnabled) return;
       try {
-        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
-          const cred = await signInWithCustomToken(auth, __initial_auth_token);
-          currentUser = cred.user;
-        } else {
-          const cred = await signInAnonymously(auth);
-          currentUser = cred.user;
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
 
-        // Tạo ID phiên riêng cho tab/người chơi hiện tại
-        const randomSuffix = typeof crypto !== "undefined" && crypto.randomUUID
-          ? crypto.randomUUID().slice(0, 8)
-          : Math.random().toString(36).substring(2, 10);
-        playerSessionId = `${currentUser.uid}_${randomSuffix}`;
-
-        authSpinner.classList.add("hidden");
-        authStatusText.textContent = "Đã sẵn sàng! Nhập tên để bắt đầu.";
-        joinSubmitBtn.disabled = false;
-        playerNameInput.focus();
-
-        // Bắt đầu lắng nghe dữ liệu real-time từ Firestore sau khi Auth thành công
-        subscribeToPlayersRealtime();
-      } catch (error) {
-        console.error("Lỗi xác thực Firebase:", error);
-        authSpinner.classList.add("hidden");
-        authStatusText.textContent = "Lỗi kết nối máy chủ. Vui lòng tải lại trang.";
+        if (type === "correct") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.09);
+          osc.frequency.setValueAtTime(783.99, now + 0.18);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+          osc.start(now);
+          osc.stop(now + 0.39);
+        } else if (type === "wrong") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(165, now + 0.25);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else if (type === "complete") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.1);
+          osc.frequency.setValueAtTime(783.99, now + 0.2);
+          osc.frequency.setValueAtTime(1046.5, now + 0.32);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+          osc.start(now);
+          osc.stop(now + 0.56);
+        }
+      } catch (err) {
+        // Bỏ qua nếu trình duyệt chặn audio
       }
     }
 
-    // ==================== LẮNG NGHE DỮ LIỆU REAL-TIME (RULE 2) ====================
-    function subscribeToPlayersRealtime() {
-      if (!currentUser) return;
+    // ==================== KÊNH ĐỒNG BỘ DỰ PHÒNG ĐA TAB (BROADCASTCHANNEL) ====================
+    function setupBroadcastChannelSync() {
+      if (typeof BroadcastChannel === "undefined") return;
+      try {
+        broadcastChannel = new BroadcastChannel("audit_quiz_live_room_v1");
+        broadcastChannel.onmessage = (event) => {
+          const msg = event.data;
+          if (!msg || typeof msg !== "object") return;
 
-      // Truy vấn đơn giản toàn bộ collection (không orderBy/where/limit), sắp xếp bằng JS
-      onSnapshot(
-        playersCollectionRef,
-        (snapshot) => {
-          const players = [];
-          snapshot.forEach((docSnap) => {
-            const data = docSnap.data();
-            players.push({
-              id: docSnap.id,
-              name: data.name || "Người chơi",
-              answeredCount: Number(data.answeredCount) || 0,
-              correctCount: Number(data.correctCount) || 0,
-              joinedAt: Number(data.joinedAt) || 0,
-              lastScoreUpdateAt: Number(data.lastScoreUpdateAt) || Number(data.joinedAt) || 0
-            });
-          });
-
-          allPlayersCache = players;
-
-          // Kiểm tra nếu quản trị viên vừa xóa dữ liệu phòng trong lúc người chơi đang ở trong phòng
-          if (hasJoinedRoom && playerSessionId) {
-            const stillExists = players.some((p) => p.id === playerSessionId);
-            if (!stillExists) {
-              hasJoinedRoom = false;
-              currentQuestionIndex = 0;
-              answeredCount = 0;
-              correctCount = 0;
-              isCurrentQuestionAnswered = false;
-              entryModal.classList.remove("hidden");
-              playerNameInput.value = "";
-              playerNameInput.focus();
-              showToast("Phòng chơi đã được làm mới. Vui lòng nhập tên để bắt đầu lượt mới!");
+          if (msg.type === "REQUEST_SYNC") {
+            // Gửi danh sách người chơi hiện có cho tab mới mở
+            if (playersStateMap.size > 0) {
+              broadcastChannel.postMessage({
+                type: "FULL_SYNC",
+                players: Array.from(playersStateMap.values())
+              });
+            }
+          } else if (msg.type === "FULL_SYNC" && Array.isArray(msg.players)) {
+            if (syncMode !== "CLOUD") {
+              let changed = false;
+              msg.players.forEach((p) => {
+                if (p && p.id && !playersStateMap.has(p.id)) {
+                  playersStateMap.set(p.id, p);
+                  changed = true;
+                }
+              });
+              if (changed) refreshAllBoards();
+            }
+          } else if (msg.type === "UPSERT_PLAYER" && msg.player && msg.player.id) {
+            if (syncMode !== "CLOUD") {
+              playersStateMap.set(msg.player.id, msg.player);
+              refreshAllBoards();
+            }
+          } else if (msg.type === "CLEAR_ROOM") {
+            if (syncMode !== "CLOUD") {
+              handleRoomClearedRemotely();
             }
           }
+        };
 
-          renderPlayersProgressPanel(players);
-          renderTop5LeaderboardPanel(players);
-          updateSummaryRankIfVisible(players);
-        },
-        (error) => {
-          console.error("Lỗi đồng bộ dữ liệu Firestore:", error);
-        }
-      );
+        // Yêu cầu đồng bộ từ các tab khác đang mở
+        broadcastChannel.postMessage({ type: "REQUEST_SYNC", senderId: playerSessionId });
+      } catch (err) {
+        console.warn("BroadcastChannel không khả dụng:", err);
+      }
     }
 
-    // ==================== RENDER CỘT TRÁI: TIẾN ĐỘ TẤT CẢ NGƯỜI CHƠI ====================
+    function broadcastLocalMessage(payload) {
+      if (!broadcastChannel) return;
+      try {
+        broadcastChannel.postMessage(payload);
+      } catch (err) {
+        // Bỏ qua lỗi broadcast
+      }
+    }
+
+    // ==================== KHỞI TẠO HYBRID SYNC (FIREBASE + TIMEOUT 2.5S) ====================
+    async function initHybridSync() {
+      setupBroadcastChannelSync();
+
+      try {
+        const rawConfig = typeof __firebase_config !== "undefined" ? __firebase_config : null;
+        if (!rawConfig) {
+          updateConnectionBadge("LOCAL");
+          return;
+        }
+
+        const parsedConfig = typeof rawConfig === "string" ? JSON.parse(rawConfig) : rawConfig;
+        if (!parsedConfig || !parsedConfig.apiKey) {
+          updateConnectionBadge("LOCAL");
+          return;
+        }
+
+        const app = initializeApp(parsedConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+        playersCollectionRef = collection(db, "artifacts", appId, "public", "data", PLAYERS_COLLECTION_NAME);
+
+        // Bọc đăng nhập Firebase với bộ đếm timeout tối đa 2.5 giây
+        const authPromise = (async () => {
+          if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+            return await signInWithCustomToken(auth, __initial_auth_token);
+          }
+          return await signInAnonymously(auth);
+        })();
+
+        const timeoutPromise = new Promise((_, reject) => {
+          setTimeout(() => reject(new Error("FIREBASE_CONNECT_TIMEOUT")), FIREBASE_TIMEOUT_MS);
+        });
+
+        const userCredential = await Promise.race([authPromise, timeoutPromise]);
+        firebaseUser = userCredential.user;
+
+        // Kết nối Cloud thành công!
+        updateConnectionBadge("CLOUD");
+
+        // Nếu người chơi đã nhập tên & vào phòng trước khi Firebase kịp xong, đẩy ngay dữ liệu lên Cloud
+        if (hasJoinedRoom && playersStateMap.has(playerSessionId)) {
+          const myCurrentData = playersStateMap.get(playerSessionId);
+          const myDocRef = doc(db, "artifacts", appId, "public", "data", PLAYERS_COLLECTION_NAME, playerSessionId);
+          await setDoc(myDocRef, {
+            ...myCurrentData,
+            uid: firebaseUser.uid
+          });
+        }
+
+        // Lắng nghe danh sách người chơi real-time từ Firestore (không dùng orderBy/where/limit)
+        onSnapshot(
+          playersCollectionRef,
+          (snapshot) => {
+            const previousHadMe = hasJoinedRoom && playersStateMap.has(playerSessionId);
+            playersStateMap.clear();
+
+            snapshot.forEach((docSnap) => {
+              const data = docSnap.data();
+              playersStateMap.set(docSnap.id, {
+                id: docSnap.id,
+                name: data.name || "Người chơi",
+                answeredCount: Number(data.answeredCount) || 0,
+                correctCount: Number(data.correctCount) || 0,
+                joinedAt: Number(data.joinedAt) || 0,
+                lastScoreUpdateAt: Number(data.lastScoreUpdateAt) || Number(data.joinedAt) || 0
+              });
+            });
+
+            // Nếu phòng vừa bị xóa bởi người khác trên Cloud
+            if (previousHadMe && !playersStateMap.has(playerSessionId)) {
+              handleRoomClearedRemotely();
+              return;
+            }
+
+            refreshAllBoards();
+          },
+          (error) => {
+            console.warn("Lỗi luồng onSnapshot Firestore, chuyển sang chế độ cục bộ:", error);
+            updateConnectionBadge("LOCAL");
+          }
+        );
+      } catch (error) {
+        console.warn("Chuyển sang chế độ phòng cục bộ (trình duyệt):", error?.message || error);
+        updateConnectionBadge("LOCAL");
+      }
+    }
+
+    // ==================== GHI & CẬP NHẬT DỮ LIỆU NGƯỜI CHƠI (HYBRID) ====================
+    async function syncPlayerRecord(playerRecord, isNewOrReset = false) {
+      // 1. Cập nhật ngay lập tức vào bộ nhớ & giao diện (0ms độ trễ)
+      playersStateMap.set(playerRecord.id, playerRecord);
+      refreshAllBoards();
+
+      // 2. Phát sang các tab cùng trình duyệt qua BroadcastChannel
+      broadcastLocalMessage({
+        type: "UPSERT_PLAYER",
+        player: playerRecord
+      });
+
+      // 3. Nếu đang kết nối Cloud Firebase, đồng bộ lên Firestore
+      if (syncMode === "CLOUD" && firebaseUser && db) {
+        try {
+          const myDocRef = doc(db, "artifacts", appId, "public", "data", PLAYERS_COLLECTION_NAME, playerRecord.id);
+          if (isNewOrReset) {
+            await setDoc(myDocRef, {
+              ...playerRecord,
+              uid: firebaseUser.uid
+            });
+          } else {
+            await updateDoc(myDocRef, {
+              answeredCount: playerRecord.answeredCount,
+              correctCount: playerRecord.correctCount,
+              lastScoreUpdateAt: playerRecord.lastScoreUpdateAt
+            });
+          }
+        } catch (err) {
+          console.warn("Không thể đồng bộ lên Cloud, duy trì chế độ cục bộ:", err);
+        }
+      }
+    }
+
+    function handleRoomClearedRemotely() {
+      playersStateMap.clear();
+      hasJoinedRoom = false;
+      currentQuestionIndex = 0;
+      answeredCount = 0;
+      correctCount = 0;
+      isCurrentQuestionAnswered = false;
+      refreshAllBoards();
+      entryModal.classList.remove("hidden");
+      playerNameInput.value = playerName || "";
+      playerNameInput.focus();
+      showToast("Phòng chơi đã được làm mới. Nhập tên để bắt đầu lượt mới!");
+    }
+
+    // ==================== RENDER BẢNG TIẾN ĐỘ (TRÁI) & TOP 5 (PHẢI) ====================
+    function refreshAllBoards() {
+      const players = Array.from(playersStateMap.values());
+      renderPlayersProgressPanel(players);
+      renderTop5LeaderboardPanel(players);
+      updateSummaryRankIfVisible(players);
+    }
+
     function renderPlayersProgressPanel(players) {
       totalPlayersBadge.textContent = `${players.length} người`;
 
       if (players.length === 0) {
         playersProgressList.innerHTML = `
           <div class="text-center py-8 px-3">
-            <p class="text-sm font-medium text-slate-500">Chưa có người chơi nào trong phòng</p>
-            <p class="text-xs text-slate-400 mt-1">Hãy nhập tên của bạn để mở màn!</p>
+            <p class="text-sm font-medium text-slate-400">Chưa có người chơi nào trong phòng</p>
+            <p class="text-xs text-slate-500 mt-1">Nhập tên của bạn để bắt đầu thi ngay!</p>
           </div>
         `;
         return;
       }
 
-      // Sắp xếp danh sách tiến độ: ưu tiên người chơi hiện tại lên đầu hoặc theo thứ tự tham gia
+      // Đưa người chơi hiện tại lên đầu, các người chơi khác theo thứ tự tham gia
       const sortedForProgress = [...players].sort((a, b) => {
         if (a.id === playerSessionId) return -1;
         if (b.id === playerSessionId) return 1;
@@ -754,49 +873,48 @@
           const answered = Math.min(Math.max(player.answeredCount, 0), TOTAL_QUESTIONS);
           const isFinished = answered >= TOTAL_QUESTIONS;
 
-          // Tạo 5 vạch tiến độ nhỏ cho từng người chơi
           let miniBarsHtml = "";
           for (let i = 1; i <= TOTAL_QUESTIONS; i++) {
             const filled = i <= answered;
             miniBarsHtml += `<span class="h-1.5 flex-1 rounded-full ${
-              filled ? (isMe ? "bg-blue-600" : "bg-emerald-500") : "bg-slate-200"
+              filled ? (isMe ? "bg-blue-500" : "bg-emerald-500") : "bg-slate-800"
             }"></span>`;
           }
 
           return `
             <div class="p-3 rounded-xl border transition-all ${
               isMe
-                ? "bg-blue-50/90 border-blue-300 shadow-xs"
-                : "bg-white border-slate-200/80 hover:border-slate-300"
+                ? "bg-blue-950/50 border-blue-500/50 shadow-sm"
+                : "bg-slate-950/60 border-slate-800 hover:border-slate-700"
             }">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
                   <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 ${
                     isMe
-                      ? "bg-blue-700 text-white"
-                      : "bg-slate-200 text-slate-700"
+                      ? "bg-blue-600 text-white"
+                      : "bg-slate-800 text-slate-300 border border-slate-700"
                   }">
                     ${initials}
                   </div>
                   <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
-                      <span class="text-xs sm:text-sm font-bold text-slate-900 truncate">${safeName}</span>
+                      <span class="text-xs sm:text-sm font-bold text-white truncate">${safeName}</span>
                       ${
                         isMe
-                          ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-blue-700 text-white shrink-0">Bạn</span>`
+                          ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-blue-600 text-white shrink-0">Bạn</span>`
                           : ""
                       }
                     </div>
                     <p class="text-xs font-medium ${
-                      isFinished ? "text-emerald-700 font-semibold" : "text-slate-600"
+                      isFinished ? "text-emerald-400" : "text-slate-400"
                     } mt-0.5">
-                      Đã trả lời: <span class="font-bold text-slate-900">${answered}/${TOTAL_QUESTIONS}</span> câu
+                      Đã trả lời: <span class="font-bold text-slate-200">${answered}/${TOTAL_QUESTIONS}</span> câu
                     </p>
                   </div>
                 </div>
                 ${
                   isFinished
-                    ? `<span class="shrink-0 w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center" title="Đã hoàn thành">
+                    ? `<span class="shrink-0 w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center" title="Đã hoàn thành">
                         <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
                           <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
                         </svg>
@@ -804,7 +922,7 @@
                     : ""
                 }
               </div>
-              <div class="mt-2 flex items-center gap-1">
+              <div class="mt-2.5 flex items-center gap-1">
                 ${miniBarsHtml}
               </div>
             </div>
@@ -813,14 +931,11 @@
         .join("");
     }
 
-    // ==================== SẮP XẾP XẾP HẠNG CHUNG ====================
     function getRankedPlayers(players) {
       return [...players].sort((a, b) => {
-        // Ưu tiên số câu trả lời đúng cao hơn
         if (b.correctCount !== a.correctCount) {
           return b.correctCount - a.correctCount;
         }
-        // Nếu bằng điểm nhau, ưu tiên người đạt được số điểm đó sớm hơn
         if (a.lastScoreUpdateAt !== b.lastScoreUpdateAt) {
           return a.lastScoreUpdateAt - b.lastScoreUpdateAt;
         }
@@ -828,19 +943,18 @@
       });
     }
 
-    // ==================== RENDER CỘT PHẢI: TOP 5 DẪN ĐẦU ====================
     function renderTop5LeaderboardPanel(players) {
       if (players.length === 0) {
         top5LeaderboardList.innerHTML = `
           <div class="text-center py-8 px-3">
-            <p class="text-sm font-medium text-slate-500">Chưa có bảng xếp hạng</p>
-            <p class="text-xs text-slate-400 mt-1">Top 5 người chơi điểm cao nhất sẽ hiển thị tại đây.</p>
+            <p class="text-sm font-medium text-slate-400">Chưa có bảng xếp hạng</p>
+            <p class="text-xs text-slate-500 mt-1">Top 5 người chơi điểm cao nhất sẽ hiển thị tại đây.</p>
           </div>
         `;
         return;
       }
 
-      // Chỉ lấy tối đa 5 người chơi có số câu đúng cao nhất
+      // Chỉ lấy tối đa 5 người chơi dẫn đầu
       const top5 = getRankedPlayers(players).slice(0, 5);
 
       top5LeaderboardList.innerHTML = top5
@@ -850,32 +964,32 @@
           const safeName = escapeHTML(player.name);
 
           let rankBadgeHtml = "";
-          let cardStyle = "bg-white border-slate-200/90";
+          let cardStyle = "bg-slate-950/60 border-slate-800";
 
           if (rank === 1) {
-            cardStyle = "bg-gradient-to-r from-amber-50 to-yellow-50/70 border-amber-300 shadow-xs";
+            cardStyle = "bg-gradient-to-r from-amber-500/15 to-yellow-500/5 border-amber-500/40";
             rankBadgeHtml = `
-              <div class="w-8 h-8 rounded-xl bg-amber-400 text-amber-950 font-extrabold text-xs flex items-center justify-center shadow-xs shrink-0" title="Hạng 1">
+              <div class="w-8 h-8 rounded-xl bg-amber-400/20 border border-amber-400/40 text-amber-300 font-extrabold text-sm flex items-center justify-center shrink-0" title="Hạng 1">
                 🥇
               </div>
             `;
           } else if (rank === 2) {
-            cardStyle = "bg-slate-50/90 border-slate-300";
+            cardStyle = "bg-slate-800/60 border-slate-700";
             rankBadgeHtml = `
-              <div class="w-8 h-8 rounded-xl bg-slate-200 text-slate-800 font-extrabold text-xs flex items-center justify-center shrink-0" title="Hạng 2">
+              <div class="w-8 h-8 rounded-xl bg-slate-700/70 border border-slate-600 text-slate-200 font-extrabold text-sm flex items-center justify-center shrink-0" title="Hạng 2">
                 🥈
               </div>
             `;
           } else if (rank === 3) {
-            cardStyle = "bg-orange-50/60 border-orange-200";
+            cardStyle = "bg-orange-500/10 border-orange-500/30";
             rankBadgeHtml = `
-              <div class="w-8 h-8 rounded-xl bg-orange-200 text-orange-900 font-extrabold text-xs flex items-center justify-center shrink-0" title="Hạng 3">
+              <div class="w-8 h-8 rounded-xl bg-orange-500/20 border border-orange-500/35 text-orange-300 font-extrabold text-sm flex items-center justify-center shrink-0" title="Hạng 3">
                 🥉
               </div>
             `;
           } else {
             rankBadgeHtml = `
-              <div class="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 font-extrabold text-xs flex items-center justify-center border border-slate-200 shrink-0">
+              <div class="w-8 h-8 rounded-xl bg-slate-900 text-slate-400 font-extrabold text-xs flex items-center justify-center border border-slate-800 shrink-0">
                 #${rank}
               </div>
             `;
@@ -883,32 +997,32 @@
 
           return `
             <div class="p-3 rounded-xl border ${cardStyle} ${
-              isMe ? "ring-2 ring-blue-500/40" : ""
+              isMe ? "ring-1 ring-blue-500" : ""
             } flex items-center justify-between gap-2.5 transition-all">
               <div class="flex items-center gap-2.5 min-w-0">
                 ${rankBadgeHtml}
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5">
-                    <span class="text-xs font-extrabold uppercase tracking-wider ${
-                      rank === 1 ? "text-amber-700" : "text-slate-400"
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider ${
+                      rank === 1 ? "text-amber-400" : "text-slate-400"
                     }">Hạng ${rank}</span>
                     ${
                       isMe
-                        ? `<span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-blue-700 text-white">Bạn</span>`
+                        ? `<span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-blue-600 text-white">Bạn</span>`
                         : ""
                     }
                   </div>
-                  <p class="text-xs sm:text-sm font-bold text-slate-900 truncate mt-0.5">${safeName}</p>
+                  <p class="text-xs sm:text-sm font-bold text-white truncate mt-0.5">${safeName}</p>
                 </div>
               </div>
 
               <div class="shrink-0 text-right">
                 <span class="inline-block px-2.5 py-1 rounded-lg text-xs font-extrabold ${
                   rank === 1
-                    ? "bg-amber-500 text-white"
-                    : "bg-blue-50 text-blue-800 border border-blue-200/80"
+                    ? "bg-amber-500 text-slate-950"
+                    : "bg-blue-500/15 text-blue-300 border border-blue-500/30"
                 }">
-                  ${player.correctCount}/${TOTAL_QUESTIONS} câu đúng
+                  ${player.correctCount}/${TOTAL_QUESTIONS} đúng
                 </span>
               </div>
             </div>
@@ -918,88 +1032,65 @@
     }
 
     function updateSummaryRankIfVisible(players) {
-      if (summaryView.classList.contains("hidden") || !playerSessionId) return;
+      if (summaryView.classList.contains("hidden")) return;
       const ranked = getRankedPlayers(players);
       const myIndex = ranked.findIndex((p) => p.id === playerSessionId);
       if (myIndex !== -1) {
-        summaryRankPill.textContent = `Thứ hạng hiện tại của bạn: Hạng #${myIndex + 1} / ${ranked.length} người chơi`;
+        summaryRankPill.textContent = `Thứ hạng hiện tại: Hạng #${myIndex + 1} / ${ranked.length} người chơi`;
       }
     }
 
-    // ==================== XỬ LÝ THAM GIA PHÒNG CHƠI ====================
-    joinForm.addEventListener("submit", async (e) => {
+    // ==================== XỬ LÝ NHẬP TÊN & VÀO PHÒNG NGAY LẬP TỨC ====================
+    joinForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      if (!currentUser || !playerSessionId) return;
 
-      // Tự động loại bỏ khoảng trắng thừa ở đầu, cuối và giữa các từ
       const cleanedName = playerNameInput.value.trim().replace(/\s+/g, " ");
       if (!cleanedName) {
         nameErrorText.textContent = "Tên hiển thị không được để trống. Vui lòng nhập tên của bạn!";
         nameErrorMsg.classList.remove("hidden");
-        playerNameInput.classList.add("border-rose-500", "ring-2", "ring-rose-200");
+        playerNameInput.classList.add("border-rose-500", "ring-2", "ring-rose-500/30");
         playerNameInput.focus();
         return;
       }
 
       nameErrorMsg.classList.add("hidden");
-      playerNameInput.classList.remove("border-rose-500", "ring-2", "ring-rose-200");
-      joinSubmitBtn.disabled = true;
-      joinSubmitBtn.innerHTML = `
-        <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
-          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
-        </svg>
-        <span>Đang vào phòng...</span>
-      `;
+      playerNameInput.classList.remove("border-rose-500", "ring-2", "ring-rose-500/30");
 
-      try {
-        playerName = cleanedName;
-        currentQuestionIndex = 0;
-        answeredCount = 0;
-        correctCount = 0;
-        isCurrentQuestionAnswered = false;
+      playerName = cleanedName;
+      hasJoinedRoom = true;
+      currentQuestionIndex = 0;
+      answeredCount = 0;
+      correctCount = 0;
+      isCurrentQuestionAnswered = false;
 
-        const now = Date.now();
-        const myDocRef = doc(db, "artifacts", appId, "public", "data", PLAYERS_COLLECTION_NAME, playerSessionId);
+      const now = Date.now();
+      const newPlayerRecord = {
+        id: playerSessionId,
+        name: playerName,
+        answeredCount: 0,
+        correctCount: 0,
+        joinedAt: now,
+        lastScoreUpdateAt: now
+      };
 
-        // Lưu thông tin người chơi mới lên Firebase Firestore
-        await setDoc(myDocRef, {
-          uid: currentUser.uid,
-          name: playerName,
-          answeredCount: 0,
-          correctCount: 0,
-          joinedAt: now,
-          lastScoreUpdateAt: now
-        });
+      // Đóng modal và hiển thị câu 1 ngay lập tức (0 giây chờ)
+      currentPlayerGreeting.textContent = `Người chơi: ${playerName}`;
+      entryModal.classList.add("hidden");
+      renderCurrentQuestion();
+      showToast(`Chào mừng ${playerName} đã vào phòng!`);
 
-        hasJoinedRoom = true;
-        currentPlayerGreeting.textContent = `Người chơi: ${playerName}`;
-        entryModal.classList.add("hidden");
-        renderCurrentQuestion();
-        showToast(`Chào mừng ${playerName} đã tham gia phòng thi!`);
-      } catch (error) {
-        console.error("Lỗi khi lưu người chơi lên Firestore:", error);
-        nameErrorText.textContent = "Không thể tham gia phòng lúc này. Vui lòng thử lại.";
-        nameErrorMsg.classList.remove("hidden");
-      } finally {
-        joinSubmitBtn.disabled = false;
-        joinSubmitBtn.innerHTML = `
-          <span>Vào phòng chơi</span>
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-          </svg>
-        `;
-      }
+      // Đồng bộ thông tin người chơi lên Cloud / BroadcastChannel
+      syncPlayerRecord(newPlayerRecord, true);
     });
 
     playerNameInput.addEventListener("input", () => {
       if (playerNameInput.value.trim().length > 0) {
         nameErrorMsg.classList.add("hidden");
-        playerNameInput.classList.remove("border-rose-500", "ring-2", "ring-rose-200");
+        playerNameInput.classList.remove("border-rose-500", "ring-2", "ring-rose-500/30");
       }
     });
 
-    // ==================== HIỂN THỊ & XỬ LÝ CÂU HỎI ====================
+    // ==================== HIỂN THỊ & XỬ LÝ 5 CÂU HỎI TRẮC NGHIỆM ====================
     function renderCurrentQuestion() {
       activeQuestionView.classList.remove("hidden");
       summaryView.classList.add("hidden");
@@ -1010,35 +1101,34 @@
       personalScoreText.textContent = `${correctCount}/${TOTAL_QUESTIONS}`;
       questionTextEl.textContent = q.question;
 
-      // Cập nhật 5 vạch tiến trình ở đầu thẻ trung tâm
+      // Cập nhật thanh tiến trình 5 bước
       const segments = progressSegments.children;
       for (let i = 0; i < TOTAL_QUESTIONS; i++) {
         if (i < currentQuestionIndex) {
           segments[i].className = "h-2 rounded-full bg-emerald-500 transition-all duration-300";
         } else if (i === currentQuestionIndex) {
-          segments[i].className = "h-2 rounded-full bg-blue-600 transition-all duration-300";
+          segments[i].className = "h-2 rounded-full bg-blue-500 transition-all duration-300";
         } else {
-          segments[i].className = "h-2 rounded-full bg-slate-200 transition-all duration-300";
+          segments[i].className = "h-2 rounded-full bg-slate-800 transition-all duration-300";
         }
       }
 
-      // Ẩn khung giải thích & nút câu tiếp theo
       explanationBox.classList.add("hidden");
       nextActionBar.classList.add("hidden");
 
-      // Render 4 lựa chọn A, B, C, D
+      // Render 4 phương án A, B, C, D
       optionsContainer.innerHTML = q.options
         .map(
           (opt) => `
           <button
             type="button"
             data-option-key="${opt.key}"
-            class="option-btn w-full text-left p-3.5 sm:p-4 rounded-xl border-2 border-slate-200 bg-white hover:bg-blue-50/70 hover:border-blue-500 active:scale-[0.995] transition-all duration-200 flex items-start gap-3.5 group"
+            class="option-btn w-full text-left p-3.5 sm:p-4 rounded-xl border border-slate-700/90 bg-slate-950/70 hover:bg-blue-950/40 hover:border-blue-500 active:scale-[0.995] transition-all duration-200 flex items-start gap-3.5 group"
           >
-            <span class="option-badge w-8 h-8 rounded-lg bg-slate-100 group-hover:bg-blue-600 group-hover:text-white text-slate-700 font-extrabold text-sm flex items-center justify-center shrink-0 transition-colors">
+            <span class="option-badge w-8 h-8 rounded-lg bg-slate-800 group-hover:bg-blue-600 group-hover:text-white text-slate-300 font-extrabold text-sm flex items-center justify-center shrink-0 transition-colors">
               ${opt.key}
             </span>
-            <span class="option-text flex-1 text-sm sm:text-base font-medium text-slate-800 leading-snug pt-1">
+            <span class="option-text flex-1 text-sm sm:text-base font-medium text-slate-200 leading-snug pt-1">
               ${escapeHTML(opt.text)}
             </span>
             <span class="option-status-icon hidden shrink-0 pt-1"></span>
@@ -1047,15 +1137,14 @@
         )
         .join("");
 
-      // Gắn sự kiện click cho từng nút đáp án
       const optionButtons = optionsContainer.querySelectorAll(".option-btn");
       optionButtons.forEach((btn) => {
         btn.addEventListener("click", () => handleSelectAnswer(btn.dataset.optionKey));
       });
     }
 
-    async function handleSelectAnswer(selectedKey) {
-      if (isCurrentQuestionAnswered || !hasJoinedRoom || !currentUser || !playerSessionId) return;
+    function handleSelectAnswer(selectedKey) {
+      if (isCurrentQuestionAnswered || !hasJoinedRoom) return;
       isCurrentQuestionAnswered = true;
 
       const q = QUIZ_QUESTIONS[currentQuestionIndex];
@@ -1069,14 +1158,13 @@
         playFeedbackTone("wrong");
       }
 
-      // Cập nhật điểm hiển thị trên thanh trạng thái cá nhân
       personalScoreText.textContent = `${correctCount}/${TOTAL_QUESTIONS}`;
 
-      // Khóa tất cả nút đáp án và tô màu đúng / sai
+      // Khóa lựa chọn & tô màu xanh đáp án đúng / đỏ đáp án sai
       const optionButtons = optionsContainer.querySelectorAll(".option-btn");
       optionButtons.forEach((btn) => {
         btn.disabled = true;
-        btn.classList.remove("hover:bg-blue-50/70", "hover:border-blue-500", "active:scale-[0.995]");
+        btn.classList.remove("hover:bg-blue-950/40", "hover:border-blue-500", "active:scale-[0.995]");
         btn.classList.add("cursor-default");
 
         const key = btn.dataset.optionKey;
@@ -1084,70 +1172,74 @@
         const statusIcon = btn.querySelector(".option-status-icon");
 
         if (key === q.correctKey) {
-          // Đáp án đúng -> Xanh lá nổi bật
-          btn.classList.remove("border-slate-200", "bg-white");
-          btn.classList.add("border-emerald-500", "bg-emerald-50", "shadow-sm");
-          badge.className = "option-badge w-8 h-8 rounded-lg bg-emerald-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0";
+          btn.classList.remove("border-slate-700/90", "bg-slate-950/70");
+          btn.classList.add("border-emerald-500", "bg-emerald-950/40", "shadow-sm");
+          badge.className = "option-badge w-8 h-8 rounded-lg bg-emerald-500 text-slate-950 font-extrabold text-sm flex items-center justify-center shrink-0";
           statusIcon.classList.remove("hidden");
           statusIcon.innerHTML = `
-            <svg class="w-5 h-5 text-emerald-600" fill="currentColor" viewBox="0 0 20 20">
+            <svg class="w-5 h-5 text-emerald-400" fill="currentColor" viewBox="0 0 20 20">
               <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
             </svg>
           `;
         } else if (key === selectedKey && !isCorrect) {
-          // Đáp án người chơi chọn sai -> Đỏ nổi bật
-          btn.classList.remove("border-slate-200", "bg-white");
-          btn.classList.add("border-rose-500", "bg-rose-50", "shadow-sm");
-          badge.className = "option-badge w-8 h-8 rounded-lg bg-rose-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0";
+          btn.classList.remove("border-slate-700/90", "bg-slate-950/70");
+          btn.classList.add("border-rose-500", "bg-rose-950/40", "shadow-sm");
+          badge.className = "option-badge w-8 h-8 rounded-lg bg-rose-500 text-white font-extrabold text-sm flex items-center justify-center shrink-0";
           statusIcon.classList.remove("hidden");
           statusIcon.innerHTML = `
-            <svg class="w-5 h-5 text-rose-600" fill="currentColor" viewBox="0 0 20 20">
+            <svg class="w-5 h-5 text-rose-400" fill="currentColor" viewBox="0 0 20 20">
               <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
             </svg>
           `;
         } else {
-          // Các phương án khác làm mờ nhẹ
-          btn.classList.add("opacity-60");
+          btn.classList.add("opacity-50");
         }
       });
 
-      // Hiển thị hộp Giải thích chi tiết ngay bên dưới
-      explanationBox.classList.remove("hidden", "bg-emerald-50/70", "border-emerald-200", "bg-amber-50/70", "border-amber-200");
+      // Hiển thị hộp Giải thích chi tiết
+      explanationBox.classList.remove(
+        "hidden",
+        "bg-emerald-950/40",
+        "border-emerald-500/40",
+        "bg-amber-950/40",
+        "border-amber-500/40"
+      );
       if (isCorrect) {
-        explanationBox.classList.add("bg-emerald-50/70", "border-emerald-200");
-        explanationIconWrap.className = "w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5";
-        answerResultLabel.className = "text-xs sm:text-sm font-extrabold uppercase tracking-wide text-emerald-800";
+        explanationBox.classList.add("bg-emerald-950/40", "border-emerald-500/40");
+        explanationIconWrap.className = "w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5";
+        answerResultLabel.className = "text-xs sm:text-sm font-extrabold uppercase tracking-wide text-emerald-400";
         answerResultLabel.textContent = "Chính xác! — Giải thích:";
       } else {
-        explanationBox.classList.add("bg-amber-50/70", "border-amber-200");
-        explanationIconWrap.className = "w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5";
-        answerResultLabel.className = "text-xs sm:text-sm font-extrabold uppercase tracking-wide text-amber-900";
+        explanationBox.classList.add("bg-amber-950/40", "border-amber-500/40");
+        explanationIconWrap.className = "w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 mt-0.5";
+        answerResultLabel.className = "text-xs sm:text-sm font-extrabold uppercase tracking-wide text-amber-300";
         answerResultLabel.textContent = `Chưa chính xác (Đáp án đúng: ${q.correctKey}) — Giải thích:`;
       }
       explanationTextEl.textContent = q.explanation;
 
-      // Hiển thị nút Câu tiếp theo
-      nextBtnLabel.textContent = currentQuestionIndex < TOTAL_QUESTIONS - 1 ? "Câu tiếp theo" : "Xem tổng kết điểm";
+      // Hiện nút "Câu tiếp theo" hoặc "Xem kết quả" ở câu 5
+      nextBtnLabel.textContent = currentQuestionIndex < TOTAL_QUESTIONS - 1 ? "Câu tiếp theo" : "Xem kết quả";
       nextActionBar.classList.remove("hidden");
 
-      // Cập nhật ngay answeredCount và correctCount lên Firebase Firestore
-      try {
-        const myDocRef = doc(db, "artifacts", appId, "public", "data", PLAYERS_COLLECTION_NAME, playerSessionId);
-        const updatePayload = {
-          answeredCount: answeredCount,
-          correctCount: correctCount
-        };
-        // Chỉ cập nhật mốc thời gian đạt điểm khi trả lời đúng để phân định chính xác người đạt điểm đó sớm hơn
-        if (isCorrect) {
-          updatePayload.lastScoreUpdateAt = Date.now();
-        }
-        await updateDoc(myDocRef, updatePayload);
-      } catch (error) {
-        console.error("Lỗi cập nhật điểm lên Firestore:", error);
-      }
+      // Cập nhật tiến độ và điểm số lên hệ thống đồng bộ
+      const existing = playersStateMap.get(playerSessionId) || {
+        id: playerSessionId,
+        name: playerName,
+        joinedAt: Date.now(),
+        lastScoreUpdateAt: Date.now()
+      };
+
+      const updatedRecord = {
+        ...existing,
+        name: playerName,
+        answeredCount: answeredCount,
+        correctCount: correctCount,
+        lastScoreUpdateAt: isCorrect ? Date.now() : existing.lastScoreUpdateAt
+      };
+
+      syncPlayerRecord(updatedRecord, false);
     }
 
-    // Chuyển sang câu tiếp theo hoặc màn hình tổng kết
     nextQuestionBtn.addEventListener("click", () => {
       if (currentQuestionIndex < TOTAL_QUESTIONS - 1) {
         currentQuestionIndex += 1;
@@ -1162,7 +1254,6 @@
       summaryView.classList.remove("hidden");
       playFeedbackTone("complete");
 
-      // Tô xanh toàn bộ 5 vạch tiến trình
       const segments = progressSegments.children;
       for (let i = 0; i < TOTAL_QUESTIONS; i++) {
         segments[i].className = "h-2 rounded-full bg-emerald-500 transition-all duration-300";
@@ -1176,47 +1267,35 @@
       } else if (correctCount >= 3) {
         summaryFeedbackText.textContent = "Làm tốt lắm! Bạn đã hiểu khá chắc các nguyên tắc kiểm toán. Thử chơi lại để chinh phục điểm tuyệt đối 5/5 nhé!";
       } else {
-        summaryFeedbackText.textContent = "Bạn đã hoàn thành lượt thi! Hãy xem lại phần giải thích từng câu và nhấn Chơi lại để nâng cao thành tích.";
+        summaryFeedbackText.textContent = "Bạn đã hoàn thành lượt thi! Hãy đọc kỹ phần giải thích và bấm Chơi lại để nâng cao thành tích.";
       }
 
-      updateSummaryRankIfVisible(allPlayersCache);
+      updateSummaryRankIfVisible(Array.from(playersStateMap.values()));
     }
 
-    // ==================== CHỨC NĂNG CHƠI LẠI ====================
-    playAgainBtn.addEventListener("click", async () => {
-      if (!currentUser || !playerSessionId) return;
+    // ==================== CHƠI LẠI (RESET LƯỢT CHƠI CỦA BẢN THÂN VỀ 0/5) ====================
+    playAgainBtn.addEventListener("click", () => {
+      currentQuestionIndex = 0;
+      answeredCount = 0;
+      correctCount = 0;
+      isCurrentQuestionAnswered = false;
 
-      playAgainBtn.disabled = true;
-      try {
-        currentQuestionIndex = 0;
-        answeredCount = 0;
-        correctCount = 0;
-        isCurrentQuestionAnswered = false;
+      const now = Date.now();
+      const resetSelfRecord = {
+        id: playerSessionId,
+        name: playerName,
+        answeredCount: 0,
+        correctCount: 0,
+        joinedAt: now,
+        lastScoreUpdateAt: now
+      };
 
-        const now = Date.now();
-        const myDocRef = doc(db, "artifacts", appId, "public", "data", PLAYERS_COLLECTION_NAME, playerSessionId);
-
-        // Reset số câu đã trả lời và số câu đúng của người chơi về 0 trên Firestore
-        await setDoc(myDocRef, {
-          uid: currentUser.uid,
-          name: playerName,
-          answeredCount: 0,
-          correctCount: 0,
-          joinedAt: now,
-          lastScoreUpdateAt: now
-        });
-
-        renderCurrentQuestion();
-        showToast("Đã đặt lại điểm số của bạn. Bắt đầu lượt chơi mới!");
-      } catch (error) {
-        console.error("Lỗi khi chơi lại:", error);
-        showToast("Có lỗi xảy ra khi đặt lại lượt chơi. Vui lòng thử lại.");
-      } finally {
-        playAgainBtn.disabled = false;
-      }
+      renderCurrentQuestion();
+      showToast("Đã đặt lại lượt chơi của bạn về 0/5 câu!");
+      syncPlayerRecord(resetSelfRecord, true);
     });
 
-    // ==================== CHỨC NĂNG XÓA DỮ LIỆU PHÒNG ====================
+    // ==================== XÓA DỮ LIỆU PHÒNG (LÀM MỚI TOÀN BỘ) ====================
     openResetRoomBtn.addEventListener("click", () => {
       resetRoomModal.classList.remove("hidden");
     });
@@ -1226,33 +1305,27 @@
     });
 
     confirmResetRoomBtn.addEventListener("click", async () => {
-      if (!currentUser) return;
-
       confirmResetRoomBtn.disabled = true;
       confirmResetRoomBtn.textContent = "Đang xóa...";
 
       try {
-        const snapshot = await getDocs(playersCollectionRef);
-        const deletePromises = [];
-        snapshot.forEach((docSnap) => {
-          deletePromises.push(deleteDoc(doc(db, "artifacts", appId, "public", "data", PLAYERS_COLLECTION_NAME, docSnap.id)));
-        });
-        await Promise.all(deletePromises);
+        if (syncMode === "CLOUD" && firebaseUser && db && playersCollectionRef) {
+          const snapshot = await getDocs(playersCollectionRef);
+          const deleteJobs = [];
+          snapshot.forEach((docSnap) => {
+            deleteJobs.push(deleteDoc(doc(db, "artifacts", appId, "public", "data", PLAYERS_COLLECTION_NAME, docSnap.id)));
+          });
+          await Promise.all(deleteJobs);
+        }
 
+        broadcastLocalMessage({ type: "CLEAR_ROOM" });
         resetRoomModal.classList.add("hidden");
-        hasJoinedRoom = false;
-        currentQuestionIndex = 0;
-        answeredCount = 0;
-        correctCount = 0;
-        isCurrentQuestionAnswered = false;
-
-        entryModal.classList.remove("hidden");
-        playerNameInput.value = playerName || "";
-        playerNameInput.focus();
+        handleRoomClearedRemotely();
         showToast("Đã xóa toàn bộ dữ liệu phòng thành công!");
-      } catch (error) {
-        console.error("Lỗi khi xóa dữ liệu phòng:", error);
-        showToast("Không thể xóa dữ liệu phòng. Vui lòng thử lại.");
+      } catch (err) {
+        console.error("Lỗi khi xóa dữ liệu phòng:", err);
+        resetRoomModal.classList.add("hidden");
+        handleRoomClearedRemotely();
       } finally {
         confirmResetRoomBtn.disabled = false;
         confirmResetRoomBtn.textContent = "Xóa dữ liệu phòng";
@@ -1273,8 +1346,8 @@
       }
     });
 
-    // Khởi chạy xác thực và đồng bộ ngay khi tải trang
-    initializeAuthentication();
+    // Khởi chạy Hybrid Sync ngầm trong lúc người chơi nhập tên
+    initHybridSync();
   </script>
 </body>
 </html>
