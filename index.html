@@ -3,678 +3,274 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AuditQuiz Live — Thử Thách Kiểm Toán Trực Tuyến</title>
-
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Google Fonts: Be Vietnam Pro hỗ trợ tiếng Việt sắc nét -->
+  <title>AuditQuiz Live — Thử Thách Kiểm Toán</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
+  <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Be Vietnam Pro"', 'system-ui', '-apple-system', 'sans-serif'],
-          }
-        }
-      }
+            sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
     };
   </script>
-
   <style>
     body {
-      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
-      background-color: #060a14;
-      background-image:
-        radial-gradient(circle at 15% 10%, rgba(37, 99, 235, 0.12), transparent 38%),
-        radial-gradient(circle at 85% 15%, rgba(79, 70, 229, 0.12), transparent 40%),
-        radial-gradient(circle at 50% 95%, rgba(14, 165, 233, 0.08), transparent 45%);
+      font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+      background-color: #090d16;
       color: #f1f5f9;
-      overflow-x: hidden;
     }
-
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(71, 85, 105, 0.6);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.85);
+    }
     @keyframes fadeSlideUp {
       from {
         opacity: 0;
-        transform: translateY(10px);
+        transform: translateY(8px);
       }
       to {
         opacity: 1;
         transform: translateY(0);
       }
     }
-
-    @keyframes popIn {
-      0% {
-        opacity: 0;
-        transform: scale(0.95);
-      }
-      100% {
-        opacity: 1;
-        transform: scale(1);
-      }
-    }
-
-    @keyframes pulseRing {
-      0% {
-        transform: scale(0.92);
-        opacity: 0.75;
-      }
-      70% {
-        transform: scale(1.25);
-        opacity: 0;
-      }
-      100% {
-        transform: scale(1.25);
-        opacity: 0;
-      }
-    }
-
-    .animate-fade-slide {
-      animation: fadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    .animate-pop-in {
-      animation: popIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    .animate-pulse-ring {
-      animation: pulseRing 2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
-    }
-
-    /* Thanh cuộn tối giản cho Dark Mode */
-    .custom-scrollbar::-webkit-scrollbar {
-      width: 6px;
-    }
-    .custom-scrollbar::-webkit-scrollbar-track {
-      background: rgba(15, 23, 42, 0.5);
-      border-radius: 9999px;
-    }
-    .custom-scrollbar::-webkit-scrollbar-thumb {
-      background: #334155;
-      border-radius: 9999px;
-    }
-    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-      background: #475569;
+    .animate-fade-up {
+      animation: fadeSlideUp 0.25s ease-out forwards;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col text-slate-100 antialiased selection:bg-blue-600 selection:text-white">
+<body class="min-h-screen flex flex-col bg-[#090d16] text-slate-100 selection:bg-indigo-500/30 selection:text-indigo-200">
 
-  <!-- ==================== 1. MODAL ĐĂNG NHẬP BẮT BUỘC (2 TAB: NGƯỜI CHƠI / CHỦ PHÒNG HOST) ==================== -->
-  <div id="entry-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md transition-opacity duration-300">
-    <div class="w-full max-w-md bg-slate-900/95 rounded-3xl shadow-2xl border border-slate-800 overflow-hidden animate-pop-in">
-      <!-- Banner tiêu đề Modal -->
-      <div class="bg-gradient-to-br from-blue-950 via-indigo-950 to-slate-900 px-6 py-6 text-center relative overflow-hidden border-b border-slate-800">
-        <div class="absolute -top-14 -right-14 w-44 h-44 bg-blue-500/15 rounded-full blur-2xl"></div>
-        <div class="absolute -bottom-14 -left-14 w-44 h-44 bg-indigo-500/15 rounded-full blur-2xl"></div>
-        <div class="relative z-10 flex flex-col items-center">
-          <div class="w-14 h-14 rounded-2xl bg-blue-500/15 border border-blue-400/30 flex items-center justify-center mb-3 shadow-inner">
-            <svg class="w-8 h-8 text-blue-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-            </svg>
-          </div>
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-blue-500/20 text-blue-200 border border-blue-400/30 mb-2">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            Phòng thi trực tuyến • Thời gian thực
-          </span>
-          <h1 class="text-2xl font-extrabold tracking-tight text-white">AuditQuiz Live</h1>
-          <p class="text-slate-300 text-xs sm:text-sm mt-1">Thử Thách Kiểm Toán • 5 Câu Hỏi Trắc Nghiệm</p>
+  <!-- Warning Banner if Firestore rules are not yet in test mode -->
+  <div id="firestoreRuleBanner" class="hidden bg-amber-500/15 border-b border-amber-500/30 text-amber-200 px-4 py-2 text-xs sm:text-sm text-center">
+    <span class="font-semibold">⚠️ Lưu ý đồng bộ Cloud:</span> Cơ sở dữ liệu Firestore chưa mở quyền đọc/ghi. Hãy vào Firebase Console → <strong>Cloud Firestore → Rules</strong> và đặt <code class="bg-slate-900/80 px-1.5 py-0.5 rounded text-amber-300">allow read, write: if true;</code> để điện thoại và máy tính đồng bộ.
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-[#0d1322]/90 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+          </svg>
         </div>
-      </div>
-
-      <!-- Bộ chuyển đổi 2 Tab vai trò -->
-      <div class="px-6 pt-5">
-        <div class="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-slate-950 border border-slate-800">
-          <button
-            type="button"
-            id="tab-role-player"
-            class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-blue-600 text-white shadow-md shadow-blue-600/20 flex items-center justify-center gap-1.5"
-          >
-            <span>👤 Người chơi</span>
-          </button>
-          <button
-            type="button"
-            id="tab-role-host"
-            class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1.5"
-          >
-            <span>👑 Chủ phòng (Host)</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Form đăng nhập (Sẵn sàng ngay 0 giây chờ) -->
-      <form id="join-form" class="p-6 pt-4 space-y-4" novalidate>
-        <!-- Ô nhập Tên hiển thị / Tên chủ phòng -->
         <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label for="player-name-input" id="entry-name-label" class="block text-xs sm:text-sm font-semibold text-slate-200">
-              Tên hiển thị <span class="text-rose-400">*</span>
-            </label>
-            <span id="entry-name-hint" class="text-[11px] text-slate-500">2 – 24 ký tự</span>
-          </div>
-          <input
-            type="text"
-            id="player-name-input"
-            maxlength="24"
-            autocomplete="off"
-            autofocus
-            placeholder="Nhập tên hoặc biệt danh của bạn..."
-            class="w-full px-4 py-3 rounded-xl border border-slate-700 bg-slate-950 text-white placeholder-slate-500 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
-          />
-          <p id="name-error-msg" class="hidden mt-1.5 text-xs font-medium text-rose-400 flex items-center gap-1.5">
-            <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
-            </svg>
-            <span id="name-error-text">Vui lòng nhập tên từ 2 đến 24 ký tự.</span>
-          </p>
-        </div>
-
-        <!-- Ô nhập Mật khẩu Chủ phòng (Chỉ hiện khi chọn Tab 2: Chủ phòng Host) -->
-        <div id="host-password-group" class="hidden animate-fade-slide">
-          <label for="host-password-input" class="block text-xs sm:text-sm font-semibold text-amber-300 mb-1.5">
-            Mật khẩu chủ phòng <span class="text-rose-400">*</span>
-          </label>
-          <div class="relative">
-            <input
-              type="password"
-              id="host-password-input"
-              autocomplete="off"
-              placeholder="Nhập mật khẩu chủ phòng..."
-              class="w-full pl-4 pr-11 py-3 rounded-xl border border-amber-500/40 bg-slate-950 text-white placeholder-slate-500 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition"
-            />
-            <button
-              type="button"
-              id="toggle-entry-password-btn"
-              aria-label="Hiện mật khẩu"
-              title="Ẩn / Hiện mật khẩu"
-              class="absolute inset-y-0 right-0 px-3.5 flex items-center justify-center text-slate-400 hover:text-amber-300 transition"
-            >
-              <svg class="eye-open-icon w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-              </svg>
-              <svg class="eye-closed-icon hidden w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
-              </svg>
-            </button>
-          </div>
-          <p id="host-password-error-msg" class="hidden mt-1.5 text-xs font-medium text-rose-400 flex items-center gap-1.5">
-            <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
-            </svg>
-            <span id="host-password-error-text">Mật khẩu chủ phòng không chính xác!</span>
-          </p>
-        </div>
-
-        <button
-          type="submit"
-          id="join-submit-btn"
-          class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-lg shadow-blue-600/25 transition flex items-center justify-center gap-2 cursor-pointer"
-        >
-          <span id="join-submit-label">Vào phòng chơi</span>
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-          </svg>
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- ==================== 2. MODAL NÂNG CẤP / THOÁT QUYỀN HOST TỪ HEADER ==================== -->
-  <div id="host-auth-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm">
-    <div class="w-full max-w-sm bg-slate-900 rounded-2xl shadow-2xl border border-slate-800 p-6 animate-pop-in">
-      <!-- Nội dung khi chưa là Host -->
-      <div id="host-upgrade-content">
-        <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-300 flex items-center justify-center text-2xl mb-4">
-          👑
-        </div>
-        <h3 class="text-lg font-bold text-white">Xác thực Chủ phòng (Host)</h3>
-        <p class="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">
-          Nhập tên chủ phòng và mật khẩu để mở khóa quyền bắt đầu lượt thi, đặt lại điểm và quản lý phòng.
-        </p>
-
-        <form id="modal-host-upgrade-form" class="mt-4 space-y-3" novalidate>
-          <div>
-            <label for="modal-host-username-input" class="block text-xs font-semibold text-slate-300 mb-1">
-              Tên chủ phòng <span class="text-rose-400">*</span>
-            </label>
-            <input
-              type="text"
-              id="modal-host-username-input"
-              maxlength="24"
-              autocomplete="off"
-              placeholder="Nhập tên chủ phòng..."
-              class="w-full px-4 py-3 rounded-xl border border-slate-700 bg-slate-950 text-white placeholder-slate-500 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition"
-            />
-            <p id="modal-host-username-error" class="hidden mt-1.5 text-xs font-medium text-rose-400 flex items-center gap-1.5">
-              <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
-              </svg>
-              <span>Tên chủ phòng không chính xác!</span>
-            </p>
-          </div>
-
-          <div>
-            <label for="modal-host-password-input" class="block text-xs font-semibold text-slate-300 mb-1">
-              Mật khẩu chủ phòng <span class="text-rose-400">*</span>
-            </label>
-            <div class="relative">
-              <input
-                type="password"
-                id="modal-host-password-input"
-                autocomplete="off"
-                placeholder="Nhập mật khẩu chủ phòng..."
-                class="w-full pl-4 pr-11 py-3 rounded-xl border border-slate-700 bg-slate-950 text-white placeholder-slate-500 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition"
-              />
-              <button
-                type="button"
-                id="toggle-modal-password-btn"
-                aria-label="Hiện mật khẩu"
-                title="Ẩn / Hiện mật khẩu"
-                class="absolute inset-y-0 right-0 px-3.5 flex items-center justify-center text-slate-400 hover:text-amber-300 transition"
-              >
-                <svg class="eye-open-icon w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                </svg>
-                <svg class="eye-closed-icon hidden w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
-                </svg>
-              </button>
-            </div>
-            <p id="modal-host-error-msg" class="hidden mt-1.5 text-xs font-medium text-rose-400 flex items-center gap-1.5">
-              <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
-              </svg>
-              <span id="modal-host-error-text">Mật khẩu chủ phòng không chính xác!</span>
-            </p>
-          </div>
-
-          <div class="pt-2 flex items-center justify-end gap-2">
-            <button
-              type="button"
-              id="close-host-modal-btn"
-              class="px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm transition"
-            >
-              Đóng
-            </button>
-            <button
-              type="submit"
-              class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-md shadow-amber-500/20 transition"
-            >
-              Xác nhận quyền Host
-            </button>
-          </div>
-        </form>
-      </div>
-
-      <!-- Nội dung khi đang là Host (cho phép thoát quyền Host) -->
-      <div id="host-downgrade-content" class="hidden">
-        <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 flex items-center justify-center text-2xl mb-4">
-          👑
-        </div>
-        <h3 class="text-lg font-bold text-white">Bạn đang ở chế độ Chủ phòng</h3>
-        <p class="text-xs sm:text-sm text-slate-400 mt-1.5 leading-relaxed">
-          Bạn hiện có toàn quyền điều khiển lượt thi và quản lý phòng. Bạn có muốn chuyển về vai trò Người chơi thông thường không?
-        </p>
-        <div class="mt-6 flex items-center justify-end gap-2.5">
-          <button
-            type="button"
-            id="keep-host-btn"
-            class="px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm transition"
-          >
-            Giữ quyền Host
-          </button>
-          <button
-            type="button"
-            id="leave-host-role-btn"
-            class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs sm:text-sm transition"
-          >
-            Thoát quyền Host
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== 3. MODAL XÁC NHẬN XÓA DỮ LIỆU PHÒNG (CHỈ HOST MỞ ĐƯỢC) ==================== -->
-  <div id="reset-room-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm">
-    <div class="w-full max-w-sm bg-slate-900 rounded-2xl shadow-2xl border border-slate-800 p-6 animate-pop-in">
-      <div class="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center text-xl mb-4">
-        🗑️
-      </div>
-      <h3 class="text-lg font-bold text-white">Xóa toàn bộ dữ liệu phòng?</h3>
-      <p class="text-xs sm:text-sm text-slate-400 mt-1.5 leading-relaxed">
-        Thao tác này sẽ xóa toàn bộ danh sách người chơi, điểm số hiện tại và đưa phòng về trạng thái chờ ban đầu.
-      </p>
-      <div class="mt-6 flex items-center justify-end gap-2.5">
-        <button
-          type="button"
-          id="cancel-reset-room-btn"
-          class="px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm transition"
-        >
-          Hủy bỏ
-        </button>
-        <button
-          type="button"
-          id="confirm-reset-room-btn"
-          class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs sm:text-sm shadow-md shadow-rose-600/20 transition"
-        >
-          Xác nhận xóa phòng
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== THÔNG BÁO TOAST GÓC MÀN HÌNH ==================== -->
-  <div id="toast-banner" class="hidden fixed bottom-5 right-5 z-50 max-w-xs sm:max-w-sm px-4 py-3 rounded-2xl bg-slate-900/95 backdrop-blur-md text-slate-100 text-xs sm:text-sm font-medium shadow-2xl border border-slate-700/90 flex items-center gap-2.5 animate-fade-slide">
-    <span id="toast-dot" class="w-2.5 h-2.5 rounded-full bg-blue-400 shrink-0"></span>
-    <span id="toast-message" class="leading-snug">Thông báo</span>
-  </div>
-
-  <!-- ==================== THANH TIÊU ĐỀ (HEADER) ==================== -->
-  <header class="bg-slate-900/85 backdrop-blur-xl text-white border-b border-slate-800/90 sticky top-0 z-30 shadow-lg">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <!-- Logo, Tên game & Huy hiệu trạng thái mạng -->
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center shrink-0 shadow-inner border border-blue-400/30">
-          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-          </svg>
-        </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate">AuditQuiz Live</h1>
-            <!-- Huy hiệu trạng thái đồng bộ -->
-            <span id="connection-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
-              <span id="connection-status-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
-              <span id="connection-status-label">Chế độ cục bộ</span>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">AuditQuiz Live</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">
+              Kiểm Toán
             </span>
           </div>
-          <p class="hidden sm:block text-xs text-slate-400 truncate">Thử Thách Kiểm Toán • Trắc Nghiệm Nhiều Người Chơi Thời Gian Thực</p>
+          <!-- Connection Status Badge -->
+          <div class="flex items-center gap-1.5 mt-0.5">
+            <span id="connDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="connText" class="text-xs text-slate-400">Đang kết nối máy chủ Cloud...</span>
+          </div>
         </div>
       </div>
 
-      <!-- Các nút điều khiển góc trên bên phải -->
-      <div class="flex items-center gap-2 shrink-0">
-        <!-- Nút bật/tắt âm thanh -->
-        <button
-          type="button"
-          id="sound-toggle-btn"
-          title="Bật / Tắt âm thanh hiệu ứng"
-          class="p-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition"
-        >
-          <svg id="sound-on-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
-          </svg>
-          <svg id="sound-off-icon" class="hidden w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
-          </svg>
-        </button>
+      <!-- Right Actions: Host Controls + Current User + Host Role Button -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+        <!-- Host-Only Toolbar -->
+        <div id="hostToolbar" class="hidden flex flex-wrap items-center gap-2 bg-slate-900/90 border border-amber-500/30 px-2.5 py-1.5 rounded-xl">
+          <button id="btnStartRound" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition shadow-sm cursor-pointer">
+            <span>▶</span>
+            <span>Bắt đầu lượt thi</span>
+          </button>
+          <button id="btnResetRound" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-600 hover:bg-amber-500 text-white transition shadow-sm cursor-pointer">
+            <span>🔄</span>
+            <span>Đặt lại lượt thi</span>
+          </button>
+          <button id="btnOpenClearModal" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600/90 hover:bg-rose-500 text-white transition shadow-sm cursor-pointer">
+            <span>🗑️</span>
+            <span>Xóa dữ liệu phòng</span>
+          </button>
+        </div>
 
-        <!-- Nút Quyền Host luôn hiển thị trên Header -->
-        <button
-          type="button"
-          id="header-host-role-btn"
-          class="px-3.5 py-2 rounded-xl bg-slate-800/90 hover:bg-amber-500/20 text-amber-300 border border-amber-500/35 text-xs sm:text-sm font-bold transition flex items-center gap-1.5 shadow-sm"
-        >
+        <!-- Current Player Pill -->
+        <div id="currentUserPill" class="hidden items-center gap-2 bg-slate-800/80 border border-slate-700/70 px-3 py-1.5 rounded-xl text-xs">
+          <span class="text-slate-400">Xin chào,</span>
+          <span id="headerPlayerName" class="font-bold text-white truncate max-w-[120px]"></span>
+          <span id="headerHostBadge" class="hidden px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px] font-bold">👑 Host</span>
+        </div>
+
+        <!-- Host Role Trigger Button -->
+        <button id="btnHostModalTrigger" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 transition cursor-pointer">
           <span>👑</span>
-          <span id="header-host-btn-label">Quyền Host</span>
+          <span id="btnHostModalLabel">Quyền Host</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- ==================== THANH CÔNG CỤ ĐỘC QUYỀN CỦA CHỦ PHÒNG (HOST) ==================== -->
-  <div id="host-control-toolbar" class="hidden bg-gradient-to-r from-amber-950/60 via-slate-900/95 to-indigo-950/60 border-b border-amber-500/30 backdrop-blur-md">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-fade-slide">
-      <div class="flex items-center gap-2.5">
-        <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-extrabold flex items-center gap-1.5">
-          <span>👑</span>
-          <span>BẢNG ĐIỀU KHIỂN HOST</span>
-        </span>
-        <span id="host-round-status-info" class="text-xs text-slate-300 font-medium">
-          Lượt #1 • Trạng thái: Phòng chờ
-        </span>
-      </div>
+  <!-- Main 3-Column Layout (26% - 48% - 26% on Desktop) -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5">
+    <div class="grid grid-cols-1 lg:grid-cols-[26%_1fr_26%] gap-5 items-start">
 
-      <!-- 3 nút điều khiển độc quyền của Chủ phòng -->
-      <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-        <button
-          type="button"
-          id="host-start-round-btn"
-          class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-bold text-xs sm:text-sm shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-1.5"
-        >
-          <span>▶ Bắt đầu lượt thi</span>
-        </button>
-
-        <button
-          type="button"
-          id="host-reset-round-btn"
-          class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white font-bold text-xs sm:text-sm shadow-md shadow-blue-600/20 transition flex items-center justify-center gap-1.5"
-        >
-          <span>🔄 Đặt lại lượt thi</span>
-        </button>
-
-        <button
-          type="button"
-          id="host-clear-room-btn"
-          class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-rose-600/90 hover:bg-rose-500 active:scale-[0.98] text-white font-bold text-xs sm:text-sm shadow-md shadow-rose-600/20 transition flex items-center justify-center gap-1.5"
-        >
-          <span>🗑️ Xóa dữ liệu phòng</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== BỐ CỤC CHÍNH 3 CỘT CHUẨN (TRÁI 26% - GIỮA 48% - PHẢI 26%) ==================== -->
-  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6">
-    <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,26fr)_minmax(0,48fr)_minmax(0,26fr)] gap-5 items-start">
-
-      <!-- ==================== GÓC TRÁI (26%): TIẾN ĐỘ NGƯỜI CHƠI ==================== -->
-      <section aria-label="Tiến Độ Người Chơi" class="order-2 lg:order-1 bg-slate-900/80 backdrop-blur-xl rounded-2xl shadow-xl border border-slate-800/90 overflow-hidden">
-        <div class="px-5 py-4 bg-gradient-to-r from-slate-900 to-blue-950/70 border-b border-slate-800 flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0">
-            <svg class="w-5 h-5 text-blue-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-            <h2 class="font-bold text-sm sm:text-base tracking-tight text-white truncate">Tiến Độ Người Chơi</h2>
+      <!-- LEFT COLUMN (26%): All Players Progress -->
+      <section class="bg-[#0f1626] border border-slate-800/90 rounded-2xl shadow-xl overflow-hidden flex flex-col max-h-[calc(100vh-120px)]">
+        <div class="px-4 py-3.5 border-b border-slate-800/80 bg-slate-900/40 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+            <h2 class="text-sm font-bold text-white">Tiến Độ Người Chơi</h2>
           </div>
-          <span id="total-players-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30 shrink-0">
+          <span id="totalPlayersBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">
             0 người
           </span>
         </div>
 
-        <div class="px-4 py-2.5 bg-slate-950/50 border-b border-slate-800/80 text-[11px] font-medium text-slate-400 flex items-center justify-between">
-          <span>Danh sách trong phòng</span>
-          <span>Số câu đã làm</span>
-        </div>
-
-        <div id="players-progress-list" class="p-3 space-y-2.5 max-h-[400px] lg:max-h-[calc(100vh-230px)] overflow-y-auto custom-scrollbar">
-          <div class="text-center py-8 text-sm text-slate-500">
-            Chưa có người chơi nào trong phòng
+        <div id="playersProgressList" class="p-3.5 space-y-2.5 overflow-y-auto flex-1">
+          <div class="text-center py-8 text-xs text-slate-500">
+            Chưa có người chơi nào trong phòng.
           </div>
         </div>
       </section>
 
-      <!-- ==================== TRUNG TÂM (48%): PHÒNG CHỜ / KHU VỰC TRẢ LỜI CÂU HỎI ==================== -->
-      <section aria-label="Khu Vực Trắc Nghiệm" class="order-1 lg:order-2 bg-slate-900/80 backdrop-blur-xl rounded-2xl shadow-xl border border-slate-800/90 overflow-hidden">
-        <!-- Thanh trạng thái cá nhân & tiến trình 5 câu -->
-        <div id="quiz-header-bar" class="px-5 sm:px-7 py-4 bg-slate-950/60 border-b border-slate-800">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <div class="flex items-center gap-2 min-w-0">
-              <span id="question-step-badge" class="px-3 py-1 rounded-xl bg-blue-600 text-white text-xs sm:text-sm font-bold shadow-sm shrink-0">
-                Phòng chờ
-              </span>
-              <span id="current-player-greeting" class="text-xs sm:text-sm font-semibold text-slate-300 truncate max-w-[170px] sm:max-w-[240px]">
-                Người chơi: —
-              </span>
-            </div>
-
-            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs sm:text-sm font-bold shrink-0">
-              <svg class="w-4 h-4 text-emerald-400" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-              </svg>
-              <span>Điểm của bạn: <span id="personal-score-text">0/5</span></span>
-            </div>
-          </div>
-
-          <!-- Thanh tiến trình 5 bước -->
-          <div class="grid grid-cols-5 gap-1.5" id="progress-segments">
-            <div class="h-2 rounded-full bg-slate-800 transition-all duration-300"></div>
-            <div class="h-2 rounded-full bg-slate-800 transition-all duration-300"></div>
-            <div class="h-2 rounded-full bg-slate-800 transition-all duration-300"></div>
-            <div class="h-2 rounded-full bg-slate-800 transition-all duration-300"></div>
-            <div class="h-2 rounded-full bg-slate-800 transition-all duration-300"></div>
-          </div>
-        </div>
-
-        <!-- MÀN HÌNH 1: PHÒNG CHỜ KHI CHỦ PHÒNG CHƯA BẮT ĐẦU (status === "waiting") -->
-        <div id="waiting-lobby-view" class="p-6 sm:p-10 text-center animate-fade-slide">
-          <div class="relative w-20 h-20 mx-auto mb-6 flex items-center justify-center">
-            <span class="absolute inset-0 rounded-3xl bg-blue-500/25 animate-pulse-ring"></span>
-            <div class="relative w-20 h-20 rounded-3xl bg-gradient-to-br from-blue-600/30 to-indigo-700/30 border border-blue-400/40 flex items-center justify-center shadow-lg">
-              <svg class="w-10 h-10 text-blue-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-          </div>
-
-          <span id="lobby-round-badge" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 mb-3">
-            <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
-            Lượt thi #1 • Phòng chờ trực tuyến
-          </span>
-
-          <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
-            Đang chờ Chủ phòng bắt đầu lượt thi...
-          </h2>
-          <p class="mt-2 text-xs sm:text-sm text-slate-400 max-w-md mx-auto leading-relaxed">
-            Ngay khi Chủ phòng nhấn <strong class="text-slate-200">"Bắt đầu lượt thi"</strong>, màn hình của bạn sẽ tự động chuyển sang Câu 1.
-          </p>
-
-          <!-- Thẻ thống kê số người sẵn sàng -->
-          <div class="mt-6 max-w-xs mx-auto p-4 rounded-2xl bg-slate-950/80 border border-slate-800">
-            <div class="text-xs font-semibold text-slate-400">Số người chơi đã sẵn sàng</div>
-            <div id="lobby-ready-count" class="mt-1 text-3xl font-extrabold text-blue-400">0</div>
-            <div class="text-[11px] text-slate-500 mt-0.5">người đang trong phòng chờ</div>
-          </div>
-
-          <!-- Nút bắt đầu nhanh hiển thị thêm ngay trong phòng chờ nếu user là Host -->
-          <div id="lobby-host-quick-start-wrap" class="hidden mt-6">
-            <button
-              type="button"
-              id="lobby-host-start-btn"
-              class="px-7 py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-lg shadow-emerald-600/25 transition inline-flex items-center gap-2"
-            >
-              <span>▶ Bắt đầu lượt thi ngay</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- MÀN HÌNH 2: CÂU HỎI TRẮC NGHIỆM ĐANG DIỄN RA (status === "playing") -->
-        <div id="active-question-view" class="hidden p-5 sm:p-7">
-          <div class="mb-6">
-            <h2 id="question-text" class="text-lg sm:text-xl font-bold text-white leading-relaxed">
-              Đang tải câu hỏi...
-            </h2>
-          </div>
-
-          <!-- 4 lựa chọn A, B, C, D -->
-          <div id="options-container" class="space-y-3"></div>
-
-          <!-- Khung Giải thích chi tiết -->
-          <div id="explanation-box" class="hidden mt-6 p-4 sm:p-5 rounded-2xl border transition-all animate-fade-slide">
-            <div class="flex items-start gap-3">
-              <div id="explanation-icon-wrap" class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center gap-2 mb-1">
-                  <span id="answer-result-label" class="text-xs sm:text-sm font-extrabold uppercase tracking-wide">Giải thích</span>
-                </div>
-                <p id="explanation-text" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Nút Câu tiếp theo → / Hoàn thành bài thi -->
-          <div id="next-action-bar" class="hidden mt-6 pt-4 border-t border-slate-800 flex justify-end animate-fade-slide">
-            <button
-              type="button"
-              id="next-question-btn"
-              class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-lg shadow-blue-600/25 transition flex items-center justify-center gap-2"
-            >
-              <span id="next-btn-label">Câu tiếp theo →</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- MÀN HÌNH 3: TỔNG KẾT SAU CÂU 5 -->
-        <div id="summary-view" class="hidden p-6 sm:p-9 text-center animate-pop-in">
-          <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center shadow-xl shadow-blue-600/25 border border-blue-400/30 mb-5">
-            <svg class="w-10 h-10 text-amber-300" fill="currentColor" viewBox="0 0 20 20">
-              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+      <!-- CENTER COLUMN (48%): Waiting Room / Quiz Area / Summary -->
+      <section class="bg-[#0f1626] border border-slate-800/90 rounded-2xl shadow-xl overflow-hidden">
+        <!-- State A: Waiting Room -->
+        <div id="waitingRoomView" class="p-6 sm:p-8 text-center">
+          <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center relative">
+            <span class="absolute -top-1 -right-1 flex h-3.5 w-3.5">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500"></span>
+            </span>
+            <svg class="w-8 h-8 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </div>
 
-          <span class="inline-block px-3.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 mb-2">
-            Đã hoàn thành 5/5 câu hỏi
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/25 mb-3">
+            Phòng Chờ Trực Tuyến • Lượt #<span id="waitingRoundNumber">1</span>
           </span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Tổng Kết Bài Thi</h2>
-          <p id="summary-player-name" class="text-sm font-medium text-slate-400 mt-1">Người chơi: —</p>
 
-          <!-- Thẻ điểm số & thứ hạng trực tiếp -->
-          <div class="mt-6 max-w-sm mx-auto bg-slate-950/80 rounded-2xl border border-slate-800 p-5">
-            <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Số câu trả lời đúng</div>
-            <div class="mt-1 flex items-baseline justify-center gap-1.5">
-              <span id="summary-score-value" class="text-4xl sm:text-5xl font-extrabold text-blue-400">0</span>
-              <span class="text-xl font-bold text-slate-500">/ 5 câu đúng</span>
-            </div>
-            <div id="summary-rank-pill" class="mt-3 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold">
-              Thứ hạng hiện tại: Đang cập nhật...
-            </div>
-          </div>
-
-          <p id="summary-feedback-text" class="mt-5 text-xs sm:text-sm text-slate-300 max-w-md mx-auto leading-relaxed">
-            Chúc mừng bạn đã hoàn thành bài trắc nghiệm Kiểm toán!
+          <h2 class="text-xl sm:text-2xl font-bold text-white mb-2">
+            Đang chờ Chủ phòng bắt đầu lượt thi...
+          </h2>
+          <p class="text-sm text-slate-400 max-w-md mx-auto mb-6 leading-relaxed">
+            Bộ đề gồm <strong class="text-slate-200">5 câu hỏi trắc nghiệm Kiểm toán</strong>. Ngay khi Chủ phòng bấm bắt đầu, câu hỏi sẽ tự động mở đồng loạt trên tất cả thiết bị.
           </p>
 
-          <!-- Thông báo chờ Chủ phòng bắt đầu lượt mới -->
-          <div class="mt-6 max-w-md mx-auto px-4 py-3 rounded-2xl bg-slate-950/70 border border-slate-800 text-xs sm:text-sm text-slate-400 flex items-center justify-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-blue-400 animate-pulse shrink-0"></span>
-            <span>Đang chờ Chủ phòng bắt đầu lượt mới...</span>
+          <div class="inline-flex items-center gap-3 px-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-slate-300 mb-6">
+            <span>Người chơi sẵn sàng:</span>
+            <span id="waitingPlayerCount" class="font-bold text-indigo-400 text-sm">0</span>
           </div>
+
+          <!-- Host Quick Start Button inside Waiting Room -->
+          <div id="waitingHostAction" class="hidden">
+            <button id="btnWaitingStartRound" type="button" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white shadow-lg shadow-emerald-500/25 transition cursor-pointer">
+              <span>▶</span>
+              <span>Bắt đầu lượt thi ngay</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- State B: Active Quiz Question View -->
+        <div id="quizPlayView" class="hidden p-5 sm:p-7 animate-fade-up">
+          <!-- Progress Header -->
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <div class="flex items-center gap-2">
+              <span id="questionCounterBadge" class="px-3 py-1 rounded-lg text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                Câu 1 / 5
+              </span>
+              <span class="text-xs text-slate-400">Lượt #<span id="activeRoundNumber">1</span></span>
+            </div>
+            <div class="text-xs font-semibold text-slate-300">
+              Đúng: <span id="currentScoreLive" class="text-emerald-400 font-bold">0</span>/5
+            </div>
+          </div>
+
+          <!-- 5-Step Bar -->
+          <div id="questionStepBar" class="grid grid-cols-5 gap-1.5 mb-6"></div>
+
+          <!-- Question Text -->
+          <h2 id="questionText" class="text-base sm:text-lg font-bold text-white leading-relaxed mb-5"></h2>
+
+          <!-- Answer Options (A, B, C, D) -->
+          <div id="optionsContainer" class="space-y-3"></div>
+
+          <!-- Explanation Box -->
+          <div id="explanationBox" class="hidden mt-5 p-4 rounded-xl bg-slate-900/90 border border-indigo-500/30 animate-fade-up">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-300 mb-1.5">
+              <svg class="w-4 h-4 text-indigo-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.517 0c.85.493 1.509 1.333 1.509 2.316V18" />
+              </svg>
+              <span>Giải thích</span>
+            </div>
+            <p id="explanationText" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+          </div>
+
+          <!-- Next Question Button -->
+          <div class="mt-6 flex justify-end">
+            <button id="btnNextQuestion" type="button" class="hidden inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-500/20 transition cursor-pointer">
+              <span id="btnNextQuestionLabel">Câu tiếp theo</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- State C: Completion Summary View -->
+        <div id="summaryView" class="hidden p-6 sm:p-8 text-center animate-fade-up">
+          <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-3xl">
+            🏆
+          </div>
+          <h2 class="text-xl sm:text-2xl font-bold text-white mb-1">Hoàn Thành Bài Thi!</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mb-5">Kết quả của bạn đã được cập nhật trực tiếp lên bảng xếp hạng.</p>
+
+          <div class="grid grid-cols-2 gap-3 max-w-sm mx-auto mb-6">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+              <div class="text-xs text-slate-400 mb-1">Số câu đúng</div>
+              <div class="text-2xl font-extrabold text-emerald-400"><span id="summaryCorrectCount">0</span>/5</div>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+              <div class="text-xs text-slate-400 mb-1">Thứ hạng hiện tại</div>
+              <div id="summaryRankText" class="text-2xl font-extrabold text-amber-400">#1</div>
+            </div>
+          </div>
+
+          <!-- Review List -->
+          <div class="text-left bg-slate-900/60 border border-slate-800/80 rounded-xl p-4 mb-5 max-h-[300px] overflow-y-auto space-y-3" id="summaryReviewList"></div>
+
+          <p class="text-xs text-slate-400">
+            Theo dõi bảng <strong class="text-amber-300">Top 5 Dẫn Đầu</strong> bên phải hoặc chờ Chủ phòng đặt lại lượt thi mới.
+          </p>
         </div>
       </section>
 
-      <!-- ==================== GÓC PHẢI (26%): TOP 5 DẪN ĐẦU ==================== -->
-      <section aria-label="Top 5 Dẫn Đầu" class="order-3 lg:order-3 bg-slate-900/80 backdrop-blur-xl rounded-2xl shadow-xl border border-slate-800/90 overflow-hidden">
-        <div class="px-5 py-4 bg-gradient-to-r from-indigo-950/90 to-blue-950/80 border-b border-slate-800">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <svg class="w-5 h-5 text-amber-400 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-              </svg>
-              <h2 class="font-bold text-sm sm:text-base tracking-tight text-white truncate">Top 5 Dẫn Đầu</h2>
-            </div>
-            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-amber-400/15 text-amber-300 border border-amber-400/30 shrink-0">
-              Top 5
-            </span>
+      <!-- RIGHT COLUMN (26%): Top 5 Leaderboard -->
+      <section class="bg-[#0f1626] border border-slate-800/90 rounded-2xl shadow-xl overflow-hidden flex flex-col">
+        <div class="px-4 py-3.5 border-b border-slate-800/80 bg-gradient-to-r from-amber-500/10 via-slate-900/40 to-slate-900/40 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-base">🏆</span>
+            <h2 class="text-sm font-bold text-white">Top 5 Dẫn Đầu</h2>
           </div>
-          <p class="text-[11px] text-slate-400 mt-0.5">5 người chơi có số câu đúng cao nhất</p>
+          <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/25">
+            Cao nhất
+          </span>
         </div>
 
-        <div id="top5-leaderboard-list" class="p-3.5 space-y-2.5">
-          <div class="text-center py-8 text-sm text-slate-500">
-            Chưa có dữ liệu xếp hạng
+        <div id="top5LeaderboardList" class="p-3.5 space-y-2.5">
+          <div class="text-center py-8 text-xs text-slate-500">
+            Chưa có dữ liệu xếp hạng.
           </div>
         </div>
       </section>
@@ -682,16 +278,224 @@
     </div>
   </main>
 
-  <!-- ==================== LOGIC ĐỒNG BỘ FIREBASE FIRESTORE + BROADCASTCHANNEL & MINI GAME ==================== -->
+  <!-- MANDATORY ENTRY MODAL (0-Second Ready) -->
+  <div id="entryModal" class="fixed inset-0 z-50 bg-[#060911]/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-[#0f1626] border border-slate-800 rounded-2xl shadow-2xl overflow-hidden animate-fade-up">
+      <!-- Top Accent Banner -->
+      <div class="bg-gradient-to-r from-indigo-600 via-blue-600 to-indigo-700 px-6 py-5 text-center">
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/15 text-white mb-2">
+          <span>●</span>
+          <span>Phòng thi trực tuyến • Thời gian thực</span>
+        </div>
+        <h2 class="text-xl font-extrabold text-white tracking-tight">Thử Thách Kiểm Toán</h2>
+        <p class="text-xs text-indigo-100 mt-1">5 câu hỏi trắc nghiệm • Đua top bảng xếp hạng trực tiếp</p>
+      </div>
+
+      <!-- Role Tabs -->
+      <div class="px-6 pt-5">
+        <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-900 rounded-xl border border-slate-800">
+          <button id="tabPlayerRole" type="button" class="py-2 px-3 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow transition cursor-pointer">
+            👤 Người chơi
+          </button>
+          <button id="tabHostRole" type="button" class="py-2 px-3 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer">
+            👑 Chủ phòng (Host)
+          </button>
+        </div>
+      </div>
+
+      <!-- Entry Form -->
+      <form id="entryForm" class="p-6 space-y-4" novalidate>
+        <div>
+          <label for="inputDisplayName" class="block text-xs font-semibold text-slate-300 mb-1.5">
+            Tên hiển thị của bạn <span class="text-rose-400">*</span>
+          </label>
+          <input
+            id="inputDisplayName"
+            type="text"
+            maxlength="24"
+            autocomplete="off"
+            placeholder="Nhập họ tên hoặc biệt danh của bạn..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition"
+          />
+        </div>
+
+        <!-- Host Password Field (Visible only on Host tab) -->
+        <div id="entryHostPasswordGroup" class="hidden">
+          <label for="inputHostPassword" class="block text-xs font-semibold text-amber-300 mb-1.5">
+            Mật khẩu Chủ phòng <span class="text-rose-400">*</span>
+          </label>
+          <div class="relative">
+            <input
+              id="inputHostPassword"
+              type="password"
+              autocomplete="off"
+              placeholder="Nhập mật khẩu xác thực Chủ phòng..."
+              class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition"
+            />
+            <button
+              type="button"
+              id="toggleEntryPassword"
+              aria-label="Ẩn hoặc hiện mật khẩu"
+              class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-200 cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Error / Info Alert -->
+        <p id="entryErrorMsg" class="hidden text-xs font-medium text-rose-400 bg-rose-500/10 border border-rose-500/25 rounded-lg px-3 py-2"></p>
+
+        <button
+          id="btnJoinRoom"
+          type="submit"
+          class="w-full py-3 px-4 rounded-xl text-sm font-bold bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white shadow-lg shadow-indigo-500/25 transition flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <span>Vào phòng chơi</span>
+          <span>→</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- HOST ROLE UPGRADE / DOWNGRADE MODAL -->
+  <div id="hostAuthModal" class="hidden fixed inset-0 z-50 bg-[#060911]/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-[#0f1626] border border-slate-800 rounded-2xl shadow-2xl p-6 animate-fade-up">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">👑</span>
+          <h3 class="text-base font-bold text-white">Quản Lý Quyền Chủ Phòng</h3>
+        </div>
+        <button id="btnCloseHostModal" type="button" class="text-slate-400 hover:text-white p-1 cursor-pointer">✕</button>
+      </div>
+
+      <!-- View when NOT Host yet -->
+      <form id="upgradeHostForm" class="space-y-3.5" novalidate>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          Xác thực tài khoản Chủ phòng để mở khóa bảng điều khiển bắt đầu, đặt lại hoặc xóa dữ liệu phòng thi.
+        </p>
+        <div>
+          <label for="upgradeHostUsername" class="block text-xs font-semibold text-slate-300 mb-1">Tên tài khoản Chủ phòng</label>
+          <input
+            id="upgradeHostUsername"
+            type="text"
+            autocomplete="off"
+            placeholder="Nhập tên tài khoản..."
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500"
+          />
+        </div>
+        <div>
+          <label for="upgradeHostPassword" class="block text-xs font-semibold text-slate-300 mb-1">Mật khẩu Chủ phòng</label>
+          <div class="relative">
+            <input
+              id="upgradeHostPassword"
+              type="password"
+              autocomplete="off"
+              placeholder="Nhập mật khẩu..."
+              class="w-full pl-3.5 pr-10 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500"
+            />
+            <button
+              type="button"
+              id="toggleUpgradePassword"
+              aria-label="Ẩn hoặc hiện mật khẩu"
+              class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-200 cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <p id="upgradeHostError" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/25 rounded-lg px-3 py-2"></p>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button id="btnCancelUpgradeHost" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">
+            Hủy
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition cursor-pointer">
+            Xác nhận quyền Host
+          </button>
+        </div>
+      </form>
+
+      <!-- View when ALREADY Host -->
+      <div id="alreadyHostPanel" class="hidden space-y-4">
+        <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200 leading-relaxed">
+          Bạn đang điều hành phòng với tư cách <strong>Chủ phòng (Host)</strong>.
+        </div>
+        <div class="flex items-center justify-end gap-2">
+          <button id="btnCloseAlreadyHost" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">
+            Đóng
+          </button>
+          <button id="btnLeaveHostRole" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition cursor-pointer">
+            Thoát quyền Host
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLEAR ROOM CONFIRMATION MODAL (Host Only) -->
+  <div id="clearRoomModal" class="hidden fixed inset-0 z-50 bg-[#060911]/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-[#0f1626] border border-slate-800 rounded-2xl shadow-2xl p-6 animate-fade-up">
+      <div class="w-12 h-12 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center text-xl mb-3">
+        🗑️
+      </div>
+      <h3 class="text-base font-bold text-white mb-1.5">Xóa toàn bộ dữ liệu phòng?</h3>
+      <p class="text-xs text-slate-400 leading-relaxed mb-5">
+        Hành động này sẽ xóa toàn bộ danh sách người chơi, điểm số hiện tại và đưa phòng thi về trạng thái trống ban đầu.
+      </p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="btnCancelClearRoom" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">
+          Hủy bỏ
+        </button>
+        <button id="btnConfirmClearRoom" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition cursor-pointer">
+          Xác nhận xóa
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Modular SDK + Game Logic -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, updateDoc, deleteDoc, onSnapshot, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-    // ==================== CẤU HÌNH TÀI KHOẢN CHỦ PHÒNG (HOST) ====================
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      initializeFirestore,
+      collection,
+      doc,
+      setDoc,
+      updateDoc,
+      getDocs,
+      onSnapshot,
+      writeBatch,
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. CẤU HÌNH FIREBASE CỦA BẠN (sdff-38322)
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyBuUdEV2IA-fZqhjsJfNF3QCt6P5f29dqw",
+      authDomain: "sdff-38322.firebaseapp.com",
+      databaseURL: "https://sdff-38322-default-rtdb.firebaseio.com",
+      projectId: "sdff-38322",
+      storageBucket: "sdff-38322.firebasestorage.app",
+      messagingSenderId: "867335583943",
+      appId: "1:867335583943:web:b65d7d29baf18046e2a6e2",
+      measurementId: "G-K6Y3GDRVLY"
+    };
+
+    // =========================================================================
+    // 2. TÀI KHOẢN CHỦ PHÒNG (HOST) CỐ ĐỊNH
+    // =========================================================================
     const HOST_USERNAME = "phvyy";
     const HOST_PASSWORD = "281206";
 
-    // ==================== BỘ 5 CÂU HỎI TRẮC NGHIỆM KIỂM TOÁN (GIỮ NGUYÊN 100%) ====================
+    // =========================================================================
+    // 3. BỘ 5 CÂU HỎI TRẮC NGHIỆM KIỂM TOÁN
+    // =========================================================================
     const QUIZ_QUESTIONS = [
       {
         id: 1,
@@ -700,10 +504,11 @@
           { key: "A", text: "Tăng doanh thu cho doanh nghiệp." },
           { key: "B", text: "Giảm số lượng nhân viên." },
           { key: "C", text: "Đảm bảo thông tin tài chính chính xác, đáng tin cậy và được trình bày hợp lý." },
-          { key: "D", text: "Giúp doanh nghiệp mở rộng thị trường." }
+          { key: "D", text: "Giúp doanh nghiệp mở rộng thị trường." },
         ],
         correctKey: "C",
-        explanation: "Mục đích chính của kiểm toán là đảm bảo thông tin tài chính chính xác, đáng tin cậy và được trình bày hợp lý. Kiểm toán giúp người sử dụng thông tin có cơ sở đánh giá tình hình tài chính của doanh nghiệp. Các phương án A, B và D không phải mục đích chính của kiểm toán."
+        explanation:
+          "Mục đích chính của kiểm toán là đảm bảo thông tin tài chính chính xác, đáng tin cậy và được trình bày hợp lý. Kiểm toán giúp người sử dụng thông tin có cơ sở đánh giá tình hình tài chính của doanh nghiệp. Các phương án A, B và D không phải mục đích chính của kiểm toán.",
       },
       {
         id: 2,
@@ -712,22 +517,25 @@
           { key: "A", text: "Cơ quan thuế." },
           { key: "B", text: "Kiểm toán viên nội bộ hoặc bộ phận kiểm toán nội bộ của doanh nghiệp." },
           { key: "C", text: "Nhà đầu tư bên ngoài." },
-          { key: "D", text: "Khách hàng của doanh nghiệp." }
+          { key: "D", text: "Khách hàng của doanh nghiệp." },
         ],
         correctKey: "B",
-        explanation: "Kiểm toán nội bộ được thực hiện bởi kiểm toán viên nội bộ hoặc bộ phận kiểm toán nội bộ của doanh nghiệp. Họ có nhiệm vụ kiểm tra, đánh giá và giám sát hệ thống kiểm soát nội bộ nhằm phát hiện rủi ro, sai sót và cải thiện hoạt động kinh doanh."
+        explanation:
+          "Kiểm toán nội bộ được thực hiện bởi kiểm toán viên nội bộ hoặc bộ phận kiểm toán nội bộ của doanh nghiệp. Họ có nhiệm vụ kiểm tra, đánh giá và giám sát hệ thống kiểm soát nội bộ nhằm phát hiện rủi ro, sai sót và cải thiện hoạt động kinh doanh.",
       },
       {
         id: 3,
-        question: "Câu 3. Một kiểm toán viên nội bộ phát hiện siêu thị bị thất thoát hàng hóa do nhân viên ghi chép nhập xuất kho không chính xác. Kiểm toán viên nên làm gì?",
+        question:
+          "Câu 3. Một kiểm toán viên nội bộ phát hiện siêu thị bị thất thoát hàng hóa do nhân viên ghi chép nhập xuất kho không chính xác. Kiểm toán viên nên làm gì?",
         options: [
           { key: "A", text: "Đóng cửa siêu thị." },
           { key: "B", text: "Sa thải toàn bộ nhân viên." },
           { key: "C", text: "Bỏ qua vì đây là vấn đề nhỏ." },
-          { key: "D", text: "Đề xuất cải thiện quy trình quản lý kho và kiểm tra hàng hóa thường xuyên." }
+          { key: "D", text: "Đề xuất cải thiện quy trình quản lý kho và kiểm tra hàng hóa thường xuyên." },
         ],
         correctKey: "D",
-        explanation: "Trong ví dụ ở bài thuyết trình, khi phát hiện hàng hóa bị thất thoát do ghi chép không chính xác, kiểm toán viên nội bộ sẽ đề xuất cải thiện quy trình quản lý hàng tồn kho và kiểm tra hàng hóa thường xuyên. Điều này giúp giảm thất thoát và nâng cao hiệu quả quản lý."
+        explanation:
+          "Trong ví dụ ở bài thuyết trình, khi phát hiện hàng hóa bị thất thoát do ghi chép không chính xác, kiểm toán viên nội bộ sẽ đề xuất cải thiện quy trình quản lý hàng tồn kho và kiểm tra hàng hóa thường xuyên. Điều này giúp giảm thất thoát và nâng cao hiệu quả quản lý.",
       },
       {
         id: 4,
@@ -736,10 +544,11 @@
           { key: "A", text: "Đưa ra ý kiến kiểm toán về tính trung thực và hợp lý của báo cáo tài chính." },
           { key: "B", text: "Trực tiếp điều hành hoạt động kinh doanh." },
           { key: "C", text: "Quản lý nhân viên trong doanh nghiệp." },
-          { key: "D", text: "Quyết định chiến lược kinh doanh của công ty." }
+          { key: "D", text: "Quyết định chiến lược kinh doanh của công ty." },
         ],
         correctKey: "A",
-        explanation: "Kiểm toán viên độc lập có trách nhiệm kiểm tra báo cáo tài chính, thu thập bằng chứng kiểm toán và đánh giá thông tin tài chính. Sau đó, họ đưa ra ý kiến kiểm toán về tính trung thực và hợp lý của báo cáo tài chính. Họ không trực tiếp điều hành doanh nghiệp hay quyết định chiến lược kinh doanh."
+        explanation:
+          "Kiểm toán viên độc lập có trách nhiệm kiểm tra báo cáo tài chính, thu thập bằng chứng kiểm toán và đánh giá thông tin tài chính. Sau đó, họ đưa ra ý kiến kiểm toán về tính trung thực và hợp lý của báo cáo tài chính. Họ không trực tiếp điều hành doanh nghiệp hay quyết định chiến lược kinh doanh.",
       },
       {
         id: 5,
@@ -748,1054 +557,522 @@
           { key: "A", text: "Cả hai đều chỉ kiểm tra hàng tồn kho." },
           { key: "B", text: "Kiểm toán nội bộ do nhà đầu tư thực hiện, kiểm toán độc lập do doanh nghiệp thực hiện." },
           { key: "C", text: "Kiểm toán nội bộ tập trung vào hoạt động bên trong doanh nghiệp, còn kiểm toán độc lập tập trung vào báo cáo tài chính và đưa ra ý kiến kiểm toán." },
-          { key: "D", text: "Cả hai đều chịu sự điều hành trực tiếp của Ban Giám đốc." }
+          { key: "D", text: "Cả hai đều chịu sự điều hành trực tiếp của Ban Giám đốc." },
         ],
         correctKey: "C",
-        explanation: "Kiểm toán nội bộ tập trung vào việc kiểm tra hoạt động, quản lý rủi ro và cải thiện hệ thống kiểm soát nội bộ của doanh nghiệp. Trong khi đó, kiểm toán độc lập tập trung kiểm tra báo cáo tài chính và đưa ra ý kiến khách quan. Hai loại kiểm toán có mục đích khác nhau nhưng bổ sung cho nhau."
-      }
+        explanation:
+          "Kiểm toán nội bộ tập trung vào việc kiểm tra hoạt động, quản lý rủi ro và cải thiện hệ thống kiểm soát nội bộ của doanh nghiệp. Trong khi đó, kiểm toán độc lập tập trung kiểm tra báo cáo tài chính và đưa ra ý kiến khách quan. Hai loại kiểm toán có mục đích khác nhau nhưng bổ sung cho nhau.",
+      },
     ];
 
-    const TOTAL_QUESTIONS = QUIZ_QUESTIONS.length;
-    const PLAYERS_COLLECTION_NAME = "audit_quiz_players";
-    const META_COLLECTION_NAME = "audit_quiz_meta";
-    const ROOM_STATE_DOC_ID = "room_state";
-    const FIREBASE_TIMEOUT_MS = 2500;
+    // =========================================================================
+    // 4. TRẠNG THÁI ỨNG DỤNG & KẾT NỐI DỮ LIỆU
+    // =========================================================================
+    const ROOM_COLLECTION = "audit_quiz_rooms";
+    const ROOM_DOC_ID = "main_room";
+    const PLAYERS_COLLECTION = "audit_quiz_players";
+    const LOCAL_STATE_KEY = "auditquiz_local_state_v3";
+    const SESSION_USER_KEY = "auditquiz_session_user_v3";
 
-    // ==================== BIẾN TRẠNG THÁI ỨNG DỤNG ====================
-    const randomSuffix = (typeof crypto !== "undefined" && crypto.randomUUID)
-      ? crypto.randomUUID().slice(0, 12)
-      : Math.random().toString(36).substring(2, 14);
-    const playerSessionId = `player_${randomSuffix}`;
-
-    let syncMode = "LOCAL"; // "CLOUD" | "LOCAL"
-    let firebaseUser = null;
     let db = null;
-    let auth = null;
-    let playersCollectionRef = null;
-    let roomStateDocRef = null;
-    const appId = typeof __app_id !== "undefined" ? __app_id : "default-app-id";
+    let isCloudConnected = false;
+    let selectedEntryRole = "player"; // "player" | "host"
 
-    // Bộ nhớ lưu danh sách người chơi & trạng thái phòng đồng bộ
-    const playersStateMap = new Map();
+    let currentUser = null; // { id, name, isHost, joinedAt }
     let roomState = {
       status: "waiting", // "waiting" | "playing"
       roundId: 1,
-      updatedAt: Date.now()
     };
-    let localRoundId = 1;
-    let broadcastChannel = null;
+    let playersMap = {}; // id -> player object
 
-    // Trạng thái người dùng hiện tại
-    let selectedLoginTab = "player"; // "player" | "host"
-    let playerName = "";
-    let isHost = false;
-    let hasJoinedRoom = false;
+    // Local quiz progress for current round
+    let activeRoundHandled = null;
     let currentQuestionIndex = 0;
-    let answeredCount = 0;
-    let correctCount = 0;
-    let isCurrentQuestionAnswered = false;
-    let soundEnabled = true;
+    let userAnswers = {}; // questionIndex -> selectedKey
+    let quizCompleted = false;
 
-    // ==================== THAM CHIẾU PHẦN TỬ DOM ====================
-    const entryModal = document.getElementById("entry-modal");
-    const tabRolePlayer = document.getElementById("tab-role-player");
-    const tabRoleHost = document.getElementById("tab-role-host");
-    const joinForm = document.getElementById("join-form");
-    const entryNameLabel = document.getElementById("entry-name-label");
-    const entryNameHint = document.getElementById("entry-name-hint");
-    const playerNameInput = document.getElementById("player-name-input");
-    const nameErrorMsg = document.getElementById("name-error-msg");
-    const nameErrorText = document.getElementById("name-error-text");
-    const hostPasswordGroup = document.getElementById("host-password-group");
-    const hostPasswordInput = document.getElementById("host-password-input");
-    const toggleEntryPasswordBtn = document.getElementById("toggle-entry-password-btn");
-    const hostPasswordErrorMsg = document.getElementById("host-password-error-msg");
-    const hostPasswordErrorText = document.getElementById("host-password-error-text");
-    const joinSubmitLabel = document.getElementById("join-submit-label");
+    // BroadcastChannel for instant multi-tab fallback
+    const bc = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("auditquiz_sync_channel") : null;
 
-    const connectionStatusPill = document.getElementById("connection-status-pill");
-    const connectionStatusDot = document.getElementById("connection-status-dot");
-    const connectionStatusLabel = document.getElementById("connection-status-label");
+    // =========================================================================
+    // 5. DOM REFERENCES
+    // =========================================================================
+    const connDot = document.getElementById("connDot");
+    const connText = document.getElementById("connText");
+    const firestoreRuleBanner = document.getElementById("firestoreRuleBanner");
 
-    const headerHostRoleBtn = document.getElementById("header-host-role-btn");
-    const headerHostBtnLabel = document.getElementById("header-host-btn-label");
-    const hostAuthModal = document.getElementById("host-auth-modal");
-    const hostUpgradeContent = document.getElementById("host-upgrade-content");
-    const hostDowngradeContent = document.getElementById("host-downgrade-content");
-    const modalHostUpgradeForm = document.getElementById("modal-host-upgrade-form");
-    const modalHostUsernameInput = document.getElementById("modal-host-username-input");
-    const modalHostUsernameError = document.getElementById("modal-host-username-error");
-    const modalHostPasswordInput = document.getElementById("modal-host-password-input");
-    const toggleModalPasswordBtn = document.getElementById("toggle-modal-password-btn");
-    const modalHostErrorMsg = document.getElementById("modal-host-error-msg");
-    const closeHostModalBtn = document.getElementById("close-host-modal-btn");
-    const keepHostBtn = document.getElementById("keep-host-btn");
-    const leaveHostRoleBtn = document.getElementById("leave-host-role-btn");
+    const hostToolbar = document.getElementById("hostToolbar");
+    const currentUserPill = document.getElementById("currentUserPill");
+    const headerPlayerName = document.getElementById("headerPlayerName");
+    const headerHostBadge = document.getElementById("headerHostBadge");
+    const btnHostModalTrigger = document.getElementById("btnHostModalTrigger");
+    const btnHostModalLabel = document.getElementById("btnHostModalLabel");
 
-    const hostControlToolbar = document.getElementById("host-control-toolbar");
-    const hostRoundStatusInfo = document.getElementById("host-round-status-info");
-    const hostStartRoundBtn = document.getElementById("host-start-round-btn");
-    const hostResetRoundBtn = document.getElementById("host-reset-round-btn");
-    const hostClearRoomBtn = document.getElementById("host-clear-room-btn");
+    const playersProgressList = document.getElementById("playersProgressList");
+    const totalPlayersBadge = document.getElementById("totalPlayersBadge");
+    const top5LeaderboardList = document.getElementById("top5LeaderboardList");
 
-    const resetRoomModal = document.getElementById("reset-room-modal");
-    const cancelResetRoomBtn = document.getElementById("cancel-reset-room-btn");
-    const confirmResetRoomBtn = document.getElementById("confirm-reset-room-btn");
+    const waitingRoomView = document.getElementById("waitingRoomView");
+    const waitingRoundNumber = document.getElementById("waitingRoundNumber");
+    const waitingPlayerCount = document.getElementById("waitingPlayerCount");
+    const waitingHostAction = document.getElementById("waitingHostAction");
 
-    const soundToggleBtn = document.getElementById("sound-toggle-btn");
-    const soundOnIcon = document.getElementById("sound-on-icon");
-    const soundOffIcon = document.getElementById("sound-off-icon");
+    const quizPlayView = document.getElementById("quizPlayView");
+    const questionCounterBadge = document.getElementById("questionCounterBadge");
+    const activeRoundNumber = document.getElementById("activeRoundNumber");
+    const currentScoreLive = document.getElementById("currentScoreLive");
+    const questionStepBar = document.getElementById("questionStepBar");
+    const questionText = document.getElementById("questionText");
+    const optionsContainer = document.getElementById("optionsContainer");
+    const explanationBox = document.getElementById("explanationBox");
+    const explanationText = document.getElementById("explanationText");
+    const btnNextQuestion = document.getElementById("btnNextQuestion");
+    const btnNextQuestionLabel = document.getElementById("btnNextQuestionLabel");
 
-    const totalPlayersBadge = document.getElementById("total-players-badge");
-    const playersProgressList = document.getElementById("players-progress-list");
-    const top5LeaderboardList = document.getElementById("top5-leaderboard-list");
+    const summaryView = document.getElementById("summaryView");
+    const summaryCorrectCount = document.getElementById("summaryCorrectCount");
+    const summaryRankText = document.getElementById("summaryRankText");
+    const summaryReviewList = document.getElementById("summaryReviewList");
 
-    const questionStepBadge = document.getElementById("question-step-badge");
-    const currentPlayerGreeting = document.getElementById("current-player-greeting");
-    const personalScoreText = document.getElementById("personal-score-text");
-    const progressSegments = document.getElementById("progress-segments");
+    // Modals
+    const entryModal = document.getElementById("entryModal");
+    const tabPlayerRole = document.getElementById("tabPlayerRole");
+    const tabHostRole = document.getElementById("tabHostRole");
+    const entryForm = document.getElementById("entryForm");
+    const inputDisplayName = document.getElementById("inputDisplayName");
+    const entryHostPasswordGroup = document.getElementById("entryHostPasswordGroup");
+    const inputHostPassword = document.getElementById("inputHostPassword");
+    const toggleEntryPassword = document.getElementById("toggleEntryPassword");
+    const entryErrorMsg = document.getElementById("entryErrorMsg");
 
-    const waitingLobbyView = document.getElementById("waiting-lobby-view");
-    const lobbyRoundBadge = document.getElementById("lobby-round-badge");
-    const lobbyReadyCount = document.getElementById("lobby-ready-count");
-    const lobbyHostQuickStartWrap = document.getElementById("lobby-host-quick-start-wrap");
-    const lobbyHostStartBtn = document.getElementById("lobby-host-start-btn");
+    const hostAuthModal = document.getElementById("hostAuthModal");
+    const upgradeHostForm = document.getElementById("upgradeHostForm");
+    const upgradeHostUsername = document.getElementById("upgradeHostUsername");
+    const upgradeHostPassword = document.getElementById("upgradeHostPassword");
+    const toggleUpgradePassword = document.getElementById("toggleUpgradePassword");
+    const upgradeHostError = document.getElementById("upgradeHostError");
+    const alreadyHostPanel = document.getElementById("alreadyHostPanel");
 
-    const activeQuestionView = document.getElementById("active-question-view");
-    const questionTextEl = document.getElementById("question-text");
-    const optionsContainer = document.getElementById("options-container");
-    const explanationBox = document.getElementById("explanation-box");
-    const explanationIconWrap = document.getElementById("explanation-icon-wrap");
-    const answerResultLabel = document.getElementById("answer-result-label");
-    const explanationTextEl = document.getElementById("explanation-text");
-    const nextActionBar = document.getElementById("next-action-bar");
-    const nextQuestionBtn = document.getElementById("next-question-btn");
-    const nextBtnLabel = document.getElementById("next-btn-label");
+    const clearRoomModal = document.getElementById("clearRoomModal");
 
-    const summaryView = document.getElementById("summary-view");
-    const summaryPlayerName = document.getElementById("summary-player-name");
-    const summaryScoreValue = document.getElementById("summary-score-value");
-    const summaryRankPill = document.getElementById("summary-rank-pill");
-    const summaryFeedbackText = document.getElementById("summary-feedback-text");
+    // =========================================================================
+    // 6. HELPER FUNCTIONS
+    // =========================================================================
+    function generatePlayerId() {
+      return "player_" + Date.now().toString(36) + "_" + Math.random().toString(36).substring(2, 8);
+    }
 
-    const toastBanner = document.getElementById("toast-banner");
-    const toastDot = document.getElementById("toast-dot");
-    const toastMessage = document.getElementById("toast-message");
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
 
-    // ==================== TIỆN ÍCH GIAO DIỆN & ÂM THANH ====================
-    let toastTimer = null;
-    function showToast(msg, variant = "info") {
-      toastMessage.textContent = msg;
-      if (variant === "success") {
-        toastDot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0";
-      } else if (variant === "warning") {
-        toastDot.className = "w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0";
+    function setConnectionStatus(online, message) {
+      isCloudConnected = online;
+      if (online) {
+        connDot.className = "w-2 h-2 rounded-full bg-emerald-400";
+        connText.className = "text-xs text-emerald-400 font-medium";
+        connText.textContent = message || "Trực tuyến • Đã đồng bộ Cloud";
+        firestoreRuleBanner.classList.add("hidden");
       } else {
-        toastDot.className = "w-2.5 h-2.5 rounded-full bg-blue-400 shrink-0";
-      }
-      toastBanner.classList.remove("hidden");
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toastBanner.classList.add("hidden");
-      }, 3200);
-    }
-
-    function updateConnectionBadge(mode) {
-      syncMode = mode;
-      if (mode === "CLOUD") {
-        connectionStatusPill.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
-        connectionStatusDot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse";
-        connectionStatusLabel.textContent = "Trực tuyến • Cloud";
-      } else {
-        connectionStatusPill.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30";
-        connectionStatusDot.className = "w-1.5 h-1.5 rounded-full bg-amber-400";
-        connectionStatusLabel.textContent = "Chế độ cục bộ";
+        connDot.className = "w-2 h-2 rounded-full bg-amber-400";
+        connText.className = "text-xs text-amber-300";
+        connText.textContent = message || "Chế độ cục bộ (Trình duyệt)";
       }
     }
 
-    function escapeHTML(str) {
-      const div = document.createElement("div");
-      div.textContent = str;
-      return div.innerHTML;
+    function togglePasswordVisibility(inputEl) {
+      inputEl.type = inputEl.type === "password" ? "text" : "password";
     }
 
-    function getInitials(name) {
-      const parts = name.trim().split(/\s+/);
-      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-    }
-
-    let audioCtx = null;
-    function playFeedbackTone(type) {
-      if (!soundEnabled) return;
+    // =========================================================================
+    // 7. LOCAL FALLBACK STORAGE SYNC
+    // =========================================================================
+    function readLocalFallback() {
       try {
-        if (!audioCtx) {
-          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const raw = localStorage.getItem(LOCAL_STATE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!isCloudConnected) {
+          if (parsed.roomState) roomState = parsed.roomState;
+          if (parsed.playersMap) playersMap = parsed.playersMap;
+          onStateUpdated();
         }
-        if (audioCtx.state === "suspended") {
-          audioCtx.resume();
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function writeLocalFallback() {
+      try {
+        const payload = { roomState, playersMap };
+        localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify(payload));
+        if (bc) bc.postMessage(payload);
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    if (bc) {
+      bc.onmessage = (event) => {
+        if (!isCloudConnected && event.data) {
+          if (event.data.roomState) roomState = event.data.roomState;
+          if (event.data.playersMap) playersMap = event.data.playersMap;
+          onStateUpdated();
         }
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        if (type === "correct") {
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(523.25, now);
-          osc.frequency.setValueAtTime(659.25, now + 0.08);
-          osc.frequency.setValueAtTime(783.99, now + 0.16);
-          gain.gain.setValueAtTime(0.14, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
-          osc.start(now);
-          osc.stop(now + 0.38);
-        } else if (type === "wrong") {
-          osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(220, now);
-          osc.frequency.linearRampToValueAtTime(165, now + 0.24);
-          gain.gain.setValueAtTime(0.1, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.27);
-          osc.start(now);
-          osc.stop(now + 0.29);
-        } else if (type === "complete") {
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(523.25, now);
-          osc.frequency.setValueAtTime(659.25, now + 0.1);
-          osc.frequency.setValueAtTime(783.99, now + 0.2);
-          osc.frequency.setValueAtTime(1046.5, now + 0.3);
-          gain.gain.setValueAtTime(0.15, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
-          osc.start(now);
-          osc.stop(now + 0.56);
-        }
-      } catch (err) {
-        // Bỏ qua nếu trình duyệt chặn phát âm thanh
-      }
+      };
     }
 
-    // ==================== ĐỒNG BỘ DỰ PHÒNG ĐA TAB (BROADCASTCHANNEL) ====================
-    function setupBroadcastChannelSync() {
-      if (typeof BroadcastChannel === "undefined") return;
-      try {
-        broadcastChannel = new BroadcastChannel("audit_quiz_live_host_v3");
-        broadcastChannel.onmessage = (event) => {
-          const msg = event.data;
-          if (!msg || typeof msg !== "object") return;
-
-          if (msg.type === "REQUEST_SYNC") {
-            broadcastChannel.postMessage({
-              type: "FULL_SYNC",
-              players: Array.from(playersStateMap.values()),
-              roomState: roomState
-            });
-          } else if (msg.type === "FULL_SYNC") {
-            if (syncMode !== "CLOUD") {
-              if (Array.isArray(msg.players)) {
-                msg.players.forEach((p) => {
-                  if (p && p.id && !playersStateMap.has(p.id)) {
-                    playersStateMap.set(p.id, p);
-                  }
-                });
-              }
-              if (msg.roomState && typeof msg.roomState.roundId === "number") {
-                applyIncomingRoomState(msg.roomState);
-              }
-              refreshAllBoards();
-            }
-          } else if (msg.type === "UPSERT_PLAYER" && msg.player && msg.player.id) {
-            if (syncMode !== "CLOUD") {
-              playersStateMap.set(msg.player.id, msg.player);
-              refreshAllBoards();
-            }
-          } else if (msg.type === "ROOM_STATE_UPDATE" && msg.roomState) {
-            if (syncMode !== "CLOUD") {
-              applyIncomingRoomState(msg.roomState);
-            }
-          } else if (msg.type === "RESET_ROUND" && msg.roomState) {
-            if (syncMode !== "CLOUD") {
-              playersStateMap.forEach((p, id) => {
-                playersStateMap.set(id, {
-                  ...p,
-                  answeredCount: 0,
-                  correctCount: 0,
-                  lastScoreUpdateAt: msg.roomState.updatedAt || Date.now()
-                });
-              });
-              applyIncomingRoomState(msg.roomState);
-              refreshAllBoards();
-            }
-          } else if (msg.type === "CLEAR_ROOM") {
-            if (syncMode !== "CLOUD") {
-              handleRoomClearedRemotely();
-            }
-          }
-        };
-
-        broadcastChannel.postMessage({ type: "REQUEST_SYNC", senderId: playerSessionId });
-      } catch (err) {
-        console.warn("BroadcastChannel không khả dụng:", err);
+    window.addEventListener("storage", (e) => {
+      if (e.key === LOCAL_STATE_KEY && !isCloudConnected) {
+        readLocalFallback();
       }
-    }
+    });
 
-    function broadcastLocalMessage(payload) {
-      if (!broadcastChannel) return;
+    // =========================================================================
+    // 8. FIREBASE INITIALIZATION & REAL-TIME LISTENERS
+    // =========================================================================
+    function initFirebaseRealtime() {
       try {
-        broadcastChannel.postMessage(payload);
-      } catch (err) {
-        // Bỏ qua lỗi broadcast
-      }
-    }
-
-    // ==================== KHỞI TẠO FIREBASE FIRESTORE (VỚI TIMEOUT 2.5S) ====================
-    async function initHybridSync() {
-      setupBroadcastChannelSync();
-      updateConnectionBadge("LOCAL");
-
-      try {
-        const rawConfig = typeof __firebase_config !== "undefined" ? __firebase_config : null;
-        if (!rawConfig) return;
-
-        const parsedConfig = typeof rawConfig === "string" ? JSON.parse(rawConfig) : rawConfig;
-        if (!parsedConfig || !parsedConfig.apiKey) return;
-
-        const app = initializeApp(parsedConfig);
-        auth = getAuth(app);
-        db = getFirestore(app);
-        playersCollectionRef = collection(db, "artifacts", appId, "public", "data", PLAYERS_COLLECTION_NAME);
-        roomStateDocRef = doc(db, "artifacts", appId, "public", "data", META_COLLECTION_NAME, ROOM_STATE_DOC_ID);
-
-        const authPromise = (async () => {
-          if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
-            return await signInWithCustomToken(auth, __initial_auth_token);
-          }
-          return await signInAnonymously(auth);
-        })();
-
-        const timeoutPromise = new Promise((_, reject) => {
-          setTimeout(() => reject(new Error("FIREBASE_TIMEOUT")), FIREBASE_TIMEOUT_MS);
+        const app = initializeApp(firebaseConfig);
+        // experimentalAutoDetectLongPolling ensures reliable sync on mobile 4G/5G & restrictive Wi-Fi
+        db = initializeFirestore(app, {
+          experimentalAutoDetectLongPolling: true,
         });
 
-        const userCredential = await Promise.race([authPromise, timeoutPromise]);
-        firebaseUser = userCredential.user;
+        const roomRef = doc(db, ROOM_COLLECTION, ROOM_DOC_ID);
+        const playersColRef = collection(db, PLAYERS_COLLECTION);
 
-        // Kết nối Cloud thành công
-        updateConnectionBadge("CLOUD");
-
-        // Nếu người dùng đã vào phòng trước khi Firebase kết nối xong, đẩy dữ liệu lên Firestore ngay
-        if (hasJoinedRoom && playersStateMap.has(playerSessionId)) {
-          const myCurrentData = playersStateMap.get(playerSessionId);
-          const myDocRef = doc(db, "artifacts", appId, "public", "data", PLAYERS_COLLECTION_NAME, playerSessionId);
-          await setDoc(myDocRef, {
-            ...myCurrentData,
-            uid: firebaseUser.uid
-          });
-          if (isHost) {
-            await setDoc(roomStateDocRef, roomState);
-          }
-        }
-
-        // Lắng nghe trạng thái phòng real-time từ Firestore
+        // Listen to Room State (status, roundId)
         onSnapshot(
-          roomStateDocRef,
-          (docSnap) => {
-            if (docSnap.exists()) {
-              const data = docSnap.data();
-              applyIncomingRoomState({
-                status: data.status === "playing" ? "playing" : "waiting",
+          roomRef,
+          (snap) => {
+            setConnectionStatus(true, "Trực tuyến • Đã đồng bộ Cloud");
+            if (snap.exists()) {
+              const data = snap.data();
+              roomState = {
+                status: data.status || "waiting",
                 roundId: Number(data.roundId) || 1,
-                updatedAt: Number(data.updatedAt) || Date.now()
-              });
+              };
+            } else {
+              // Create default room doc if not yet created
+              setDoc(roomRef, { status: "waiting", roundId: 1 }, { merge: true }).catch(() => {});
             }
+            onStateUpdated();
           },
           (error) => {
-            console.warn("Lỗi onSnapshot roomState:", error);
-            updateConnectionBadge("LOCAL");
+            console.warn("Firestore room listener error:", error);
+            if (error && error.code === "permission-denied") {
+              firestoreRuleBanner.classList.remove("hidden");
+              setConnectionStatus(false, "Chưa mở quyền Firestore (Test mode)");
+            } else {
+              setConnectionStatus(false, "Chế độ cục bộ (Mất kết nối Cloud)");
+            }
+            readLocalFallback();
           }
         );
 
-        // Lắng nghe danh sách người chơi real-time từ Firestore (không dùng orderBy/where/limit)
+        // Listen to All Players Real-time
         onSnapshot(
-          playersCollectionRef,
-          (snapshot) => {
-            const previousHadMe = hasJoinedRoom && playersStateMap.has(playerSessionId);
-            playersStateMap.clear();
-
-            snapshot.forEach((docSnap) => {
-              const data = docSnap.data();
-              playersStateMap.set(docSnap.id, {
-                id: docSnap.id,
-                name: data.name || "Người chơi",
-                isHost: Boolean(data.isHost),
-                answeredCount: Number(data.answeredCount) || 0,
-                correctCount: Number(data.correctCount) || 0,
-                joinedAt: Number(data.joinedAt) || 0,
-                lastScoreUpdateAt: Number(data.lastScoreUpdateAt) || Number(data.joinedAt) || 0
-              });
+          playersColRef,
+          (querySnap) => {
+            setConnectionStatus(true, "Trực tuyến • Đã đồng bộ Cloud");
+            const nextMap = {};
+            querySnap.forEach((docSnap) => {
+              nextMap[docSnap.id] = { id: docSnap.id, ...docSnap.data() };
             });
-
-            if (previousHadMe && !playersStateMap.has(playerSessionId)) {
-              handleRoomClearedRemotely();
-              return;
-            }
-
-            refreshAllBoards();
+            playersMap = nextMap;
+            onStateUpdated();
           },
           (error) => {
-            console.warn("Lỗi onSnapshot players:", error);
-            updateConnectionBadge("LOCAL");
+            console.warn("Firestore players listener error:", error);
+            if (error && error.code === "permission-denied") {
+              firestoreRuleBanner.classList.remove("hidden");
+            }
           }
         );
-      } catch (error) {
-        console.warn("Chuyển sang chế độ cục bộ:", error?.message || error);
-        updateConnectionBadge("LOCAL");
-      }
-    }
-
-    // ==================== ĐỒNG BỘ DỮ LIỆU NGƯỜI CHƠI & TRẠNG THÁI PHÒNG ====================
-    async function syncPlayerRecord(playerRecord, isFullWrite = false) {
-      playersStateMap.set(playerRecord.id, playerRecord);
-      refreshAllBoards();
-
-      broadcastLocalMessage({
-        type: "UPSERT_PLAYER",
-        player: playerRecord
-      });
-
-      if (syncMode === "CLOUD" && firebaseUser && db) {
-        try {
-          const myDocRef = doc(db, "artifacts", appId, "public", "data", PLAYERS_COLLECTION_NAME, playerRecord.id);
-          if (isFullWrite) {
-            await setDoc(myDocRef, {
-              ...playerRecord,
-              uid: firebaseUser.uid
-            });
-          } else {
-            await updateDoc(myDocRef, {
-              isHost: Boolean(playerRecord.isHost),
-              answeredCount: playerRecord.answeredCount,
-              correctCount: playerRecord.correctCount,
-              lastScoreUpdateAt: playerRecord.lastScoreUpdateAt
-            });
-          }
-        } catch (err) {
-          console.warn("Lỗi đồng bộ người chơi lên Cloud:", err);
-        }
-      }
-    }
-
-    async function publishRoomState(nextRoomState, broadcastType = "ROOM_STATE_UPDATE") {
-      applyIncomingRoomState(nextRoomState);
-
-      broadcastLocalMessage({
-        type: broadcastType,
-        roomState: nextRoomState
-      });
-
-      if (syncMode === "CLOUD" && firebaseUser && db && roomStateDocRef) {
-        try {
-          await setDoc(roomStateDocRef, nextRoomState);
-        } catch (err) {
-          console.warn("Lỗi cập nhật trạng thái phòng lên Cloud:", err);
-        }
-      }
-    }
-
-    // Xử lý chuyển đổi giao diện trung tâm theo trạng thái phòng ("waiting" | "playing" & roundId)
-    function applyIncomingRoomState(incoming) {
-      const prevStatus = roomState.status;
-      const prevRoundId = roomState.roundId;
-
-      roomState = {
-        status: incoming.status === "playing" ? "playing" : "waiting",
-        roundId: Number(incoming.roundId) || 1,
-        updatedAt: Number(incoming.updatedAt) || Date.now()
-      };
-
-      updateHostControlsUI();
-
-      // Nếu Chủ phòng vừa đặt lại lượt thi mới (roundId tăng lên)
-      if (roomState.roundId !== localRoundId) {
-        localRoundId = roomState.roundId;
-        currentQuestionIndex = 0;
-        answeredCount = 0;
-        correctCount = 0;
-        isCurrentQuestionAnswered = false;
-        personalScoreText.textContent = `0/${TOTAL_QUESTIONS}`;
-
-        if (hasJoinedRoom) {
-          showToast(`Lượt thi #${roomState.roundId} đã được thiết lập!`, "info");
-        }
-      }
-
-      if (!hasJoinedRoom) return;
-
-      if (roomState.status === "waiting") {
-        showWaitingLobbyScreen();
-      } else if (roomState.status === "playing") {
-        // Nếu vừa chuyển từ phòng chờ sang bắt đầu, hoặc người chơi mới vào khi phòng đang chơi
-        if (
-          prevStatus === "waiting" ||
-          prevRoundId !== roomState.roundId ||
-          !waitingLobbyView.classList.contains("hidden")
-        ) {
-          if (prevStatus === "waiting") {
-            showToast("Lượt thi bắt đầu! Chúc bạn đạt điểm cao!", "success");
-          }
-          renderCurrentQuestion();
-        }
-      }
-    }
-
-    function handleRoomClearedRemotely() {
-      playersStateMap.clear();
-      roomState = {
-        status: "waiting",
-        roundId: 1,
-        updatedAt: Date.now()
-      };
-      localRoundId = 1;
-      hasJoinedRoom = false;
-      currentQuestionIndex = 0;
-      answeredCount = 0;
-      correctCount = 0;
-      isCurrentQuestionAnswered = false;
-
-      refreshAllBoards();
-      updateHostControlsUI();
-      entryModal.classList.remove("hidden");
-      playerNameInput.value = playerName || "";
-      playerNameInput.focus();
-      showToast("Phòng chơi đã được xóa dữ liệu. Nhập tên để vào phòng mới!", "warning");
-    }
-
-    // ==================== QUẢN LÝ VAI TRÒ CHỦ PHÒNG (HOST) ====================
-    function updateHostControlsUI() {
-      if (isHost) {
-        hostControlToolbar.classList.remove("hidden");
-        lobbyHostQuickStartWrap.classList.remove("hidden");
-        headerHostBtnLabel.textContent = "Quyền Host (Đang bật)";
-        headerHostRoleBtn.className = "px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 hover:bg-amber-400 text-xs sm:text-sm font-extrabold transition flex items-center gap-1.5 shadow-md shadow-amber-500/20";
-      } else {
-        hostControlToolbar.classList.add("hidden");
-        lobbyHostQuickStartWrap.classList.add("hidden");
-        headerHostBtnLabel.textContent = "Quyền Host";
-        headerHostRoleBtn.className = "px-3.5 py-2 rounded-xl bg-slate-800/90 hover:bg-amber-500/20 text-amber-300 border border-amber-500/35 text-xs sm:text-sm font-bold transition flex items-center gap-1.5 shadow-sm";
-      }
-
-      const statusText = roomState.status === "playing" ? "Đang thi đấu" : "Phòng chờ";
-      hostRoundStatusInfo.textContent = `Lượt #${roomState.roundId} • Trạng thái: ${statusText}`;
-
-      if (roomState.status === "playing") {
-        hostStartRoundBtn.classList.add("opacity-60");
-        hostStartRoundBtn.innerHTML = `<span>▶ Đang trong lượt thi</span>`;
-      } else {
-        hostStartRoundBtn.classList.remove("opacity-60");
-        hostStartRoundBtn.innerHTML = `<span>▶ Bắt đầu lượt thi</span>`;
-      }
-    }
-
-    // Chuyển Tab trên Modal đăng nhập (Người chơi / Chủ phòng Host)
-    function setLoginRoleTab(role, focusPassword = false) {
-      selectedLoginTab = role;
-      nameErrorMsg.classList.add("hidden");
-      hostPasswordErrorMsg.classList.add("hidden");
-      playerNameInput.classList.remove("border-rose-500", "ring-2", "ring-rose-500/30");
-      hostPasswordInput.classList.remove("border-rose-500", "ring-2", "ring-rose-500/30");
-
-      if (role === "host") {
-        tabRoleHost.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20 flex items-center justify-center gap-1.5";
-        tabRolePlayer.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1.5";
-        entryNameLabel.innerHTML = `Tên chủ phòng <span class="text-rose-400">*</span>`;
-        entryNameHint.textContent = "Tài khoản quản trị";
-        playerNameInput.placeholder = "Nhập tên chủ phòng...";
-        hostPasswordGroup.classList.remove("hidden");
-        joinSubmitLabel.textContent = "Vào phòng với quyền Host";
-        if (focusPassword) {
-          setTimeout(() => hostPasswordInput.focus(), 40);
-        }
-      } else {
-        tabRolePlayer.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-blue-600 text-white shadow-md shadow-blue-600/20 flex items-center justify-center gap-1.5";
-        tabRoleHost.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1.5";
-        entryNameLabel.innerHTML = `Tên hiển thị <span class="text-rose-400">*</span>`;
-        entryNameHint.textContent = "2 – 24 ký tự";
-        playerNameInput.placeholder = "Nhập tên hoặc biệt danh của bạn...";
-        hostPasswordGroup.classList.add("hidden");
-        joinSubmitLabel.textContent = "Vào phòng chơi";
-      }
-    }
-
-    function bindPasswordToggle(toggleBtn, inputEl) {
-      if (!toggleBtn || !inputEl) return;
-      toggleBtn.addEventListener("click", () => {
-        const isCurrentlyPassword = inputEl.type === "password";
-        inputEl.type = isCurrentlyPassword ? "text" : "password";
-        toggleBtn.setAttribute("aria-label", isCurrentlyPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu");
-        const eyeOpen = toggleBtn.querySelector(".eye-open-icon");
-        const eyeClosed = toggleBtn.querySelector(".eye-closed-icon");
-        if (eyeOpen && eyeClosed) {
-          eyeOpen.classList.toggle("hidden", isCurrentlyPassword);
-          eyeClosed.classList.toggle("hidden", !isCurrentlyPassword);
-        }
-        inputEl.focus();
-      });
-    }
-
-    bindPasswordToggle(toggleEntryPasswordBtn, hostPasswordInput);
-    bindPasswordToggle(toggleModalPasswordBtn, modalHostPasswordInput);
-
-    tabRolePlayer.addEventListener("click", () => setLoginRoleTab("player"));
-    tabRoleHost.addEventListener("click", () => setLoginRoleTab("host"));
-
-    // Mở Modal Quyền Host từ thanh Header
-    headerHostRoleBtn.addEventListener("click", () => {
-      modalHostUsernameError.classList.add("hidden");
-      modalHostErrorMsg.classList.add("hidden");
-      modalHostUsernameInput.classList.remove("border-rose-500", "ring-2", "ring-rose-500/30");
-      modalHostPasswordInput.classList.remove("border-rose-500", "ring-2", "ring-rose-500/30");
-      modalHostUsernameInput.value = "";
-      modalHostPasswordInput.value = "";
-      modalHostPasswordInput.type = "password";
-      const modalEyeOpen = toggleModalPasswordBtn.querySelector(".eye-open-icon");
-      const modalEyeClosed = toggleModalPasswordBtn.querySelector(".eye-closed-icon");
-      if (modalEyeOpen && modalEyeClosed) {
-        modalEyeOpen.classList.remove("hidden");
-        modalEyeClosed.classList.add("hidden");
-      }
-
-      if (isHost) {
-        hostUpgradeContent.classList.add("hidden");
-        hostDowngradeContent.classList.remove("hidden");
-      } else {
-        hostDowngradeContent.classList.add("hidden");
-        hostUpgradeContent.classList.remove("hidden");
-      }
-      hostAuthModal.classList.remove("hidden");
-      if (!isHost) {
-        setTimeout(() => modalHostUsernameInput.focus(), 50);
-      }
-    });
-
-    closeHostModalBtn.addEventListener("click", () => {
-      hostAuthModal.classList.add("hidden");
-    });
-
-    keepHostBtn.addEventListener("click", () => {
-      hostAuthModal.classList.add("hidden");
-    });
-
-    modalHostUsernameInput.addEventListener("input", () => {
-      modalHostUsernameError.classList.add("hidden");
-      modalHostUsernameInput.classList.remove("border-rose-500", "ring-2", "ring-rose-500/30");
-    });
-
-    modalHostPasswordInput.addEventListener("input", () => {
-      modalHostErrorMsg.classList.add("hidden");
-      modalHostPasswordInput.classList.remove("border-rose-500", "ring-2", "ring-rose-500/30");
-    });
-
-    // Xác thực tên + mật khẩu nâng cấp lên Host (Luồng 2 từ Header)
-    modalHostUpgradeForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const rawName = modalHostUsernameInput.value;
-      const rawPass = modalHostPasswordInput.value;
-
-      const isNameValid = rawName.trim().toLowerCase() === HOST_USERNAME.toLowerCase();
-      const isPassValid = rawPass.trim() === HOST_PASSWORD;
-
-      if (!isNameValid) {
-        modalHostUsernameError.classList.remove("hidden");
-        modalHostUsernameInput.classList.add("border-rose-500", "ring-2", "ring-rose-500/30");
-        modalHostUsernameInput.focus();
-        return;
-      }
-
-      if (!isPassValid) {
-        modalHostErrorMsg.classList.remove("hidden");
-        modalHostPasswordInput.classList.add("border-rose-500", "ring-2", "ring-rose-500/30");
-        modalHostPasswordInput.focus();
-        return;
-      }
-
-      isHost = true;
-      playerName = HOST_USERNAME;
-      hostAuthModal.classList.add("hidden");
-      updateHostControlsUI();
-
-      if (hasJoinedRoom) {
-        currentPlayerGreeting.textContent = `👑 Host: ${playerName}`;
-        if (!summaryView.classList.contains("hidden")) {
-          summaryPlayerName.textContent = `👑 Chủ phòng: ${playerName}`;
-        }
-        const existing = playersStateMap.get(playerSessionId) || {
-          id: playerSessionId,
-          answeredCount,
-          correctCount,
-          joinedAt: Date.now(),
-          lastScoreUpdateAt: Date.now()
-        };
-        syncPlayerRecord({ ...existing, name: HOST_USERNAME, isHost: true }, true);
-      }
-
-      showToast("Đã kích hoạt quyền Chủ phòng (Host)!", "success");
-    });
-
-    // Thoát quyền Host
-    leaveHostRoleBtn.addEventListener("click", () => {
-      isHost = false;
-      hostAuthModal.classList.add("hidden");
-      updateHostControlsUI();
-
-      if (hasJoinedRoom) {
-        currentPlayerGreeting.textContent = `Người chơi: ${playerName}`;
-        if (!summaryView.classList.contains("hidden")) {
-          summaryPlayerName.textContent = `Người chơi: ${playerName}`;
-        }
-        const existing = playersStateMap.get(playerSessionId);
-        if (existing) {
-          syncPlayerRecord({ ...existing, isHost: false }, true);
-        }
-      }
-
-      showToast("Đã thoát quyền Chủ phòng.", "info");
-    });
-
-    // ==================== CÁC NÚT ĐIỀU KHIỂN LƯỢT THI CỦA CHỦ PHÒNG (HOST) ====================
-    async function handleStartGameRound() {
-      if (!isHost) return;
-      if (roomState.status === "playing") {
-        showToast("Lượt thi hiện đang diễn ra!", "info");
-        return;
-      }
-
-      const nextRoomState = {
-        status: "playing",
-        roundId: roomState.roundId,
-        updatedAt: Date.now()
-      };
-
-      await publishRoomState(nextRoomState, "ROOM_STATE_UPDATE");
-    }
-
-    hostStartRoundBtn.addEventListener("click", handleStartGameRound);
-    lobbyHostStartBtn.addEventListener("click", handleStartGameRound);
-
-    hostResetRoundBtn.addEventListener("click", async () => {
-      if (!isHost) return;
-      hostResetRoundBtn.disabled = true;
-
-      try {
-        const now = Date.now();
-        const nextRoundId = roomState.roundId + 1;
-
-        playersStateMap.forEach((player, id) => {
-          playersStateMap.set(id, {
-            ...player,
-            answeredCount: 0,
-            correctCount: 0,
-            lastScoreUpdateAt: now
-          });
-        });
-
-        if (syncMode === "CLOUD" && firebaseUser && db && playersCollectionRef) {
-          const snapshot = await getDocs(playersCollectionRef);
-          const resetJobs = [];
-          snapshot.forEach((docSnap) => {
-            resetJobs.push(
-              updateDoc(doc(db, "artifacts", appId, "public", "data", PLAYERS_COLLECTION_NAME, docSnap.id), {
-                answeredCount: 0,
-                correctCount: 0,
-                lastScoreUpdateAt: now
-              })
-            );
-          });
-          if (resetJobs.length > 0) {
-            await Promise.all(resetJobs);
-          }
-        }
-
-        const nextRoomState = {
-          status: "waiting",
-          roundId: nextRoundId,
-          updatedAt: now
-        };
-
-        await publishRoomState(nextRoomState, "RESET_ROUND");
-        refreshAllBoards();
       } catch (err) {
-        console.error("Lỗi khi đặt lại lượt thi:", err);
-        showToast("Không thể đặt lại lượt thi. Vui lòng thử lại!", "warning");
-      } finally {
-        hostResetRoundBtn.disabled = false;
+        console.error("Firebase init failed:", err);
+        setConnectionStatus(false, "Chế độ cục bộ (Trình duyệt)");
+        readLocalFallback();
       }
-    });
+    }
 
-    hostClearRoomBtn.addEventListener("click", () => {
-      if (!isHost) return;
-      resetRoomModal.classList.remove("hidden");
-    });
+    // =========================================================================
+    // 9. DATA MUTATIONS (CLOUD + LOCAL)
+    // =========================================================================
+    async function upsertPlayer(playerData) {
+      playersMap[playerData.id] = { ...playersMap[playerData.id], ...playerData };
+      writeLocalFallback();
+      onStateUpdated();
 
-    cancelResetRoomBtn.addEventListener("click", () => {
-      resetRoomModal.classList.add("hidden");
-    });
-
-    confirmResetRoomBtn.addEventListener("click", async () => {
-      if (!isHost) return;
-      confirmResetRoomBtn.disabled = true;
-
-      try {
-        if (syncMode === "CLOUD" && firebaseUser && db && playersCollectionRef) {
-          const snapshot = await getDocs(playersCollectionRef);
-          const deleteJobs = [];
-          snapshot.forEach((docSnap) => {
-            deleteJobs.push(
-              deleteDoc(doc(db, "artifacts", appId, "public", "data", PLAYERS_COLLECTION_NAME, docSnap.id))
-            );
-          });
-          if (deleteJobs.length > 0) {
-            await Promise.all(deleteJobs);
-          }
-          if (roomStateDocRef) {
-            await setDoc(roomStateDocRef, {
-              status: "waiting",
-              roundId: 1,
-              updatedAt: Date.now()
-            });
+      if (db) {
+        try {
+          await setDoc(doc(db, PLAYERS_COLLECTION, playerData.id), playerData, { merge: true });
+        } catch (err) {
+          console.warn("Failed to write player to Firestore:", err);
+          if (err && err.code === "permission-denied") {
+            firestoreRuleBanner.classList.remove("hidden");
           }
         }
-
-        broadcastLocalMessage({ type: "CLEAR_ROOM" });
-        resetRoomModal.classList.add("hidden");
-        handleRoomClearedRemotely();
-      } catch (err) {
-        console.error("Lỗi khi xóa dữ liệu phòng:", err);
-        showToast("Không thể xóa dữ liệu phòng. Vui lòng thử lại!", "warning");
-      } finally {
-        confirmResetRoomBtn.disabled = false;
       }
-    });
+    }
 
-    // ==================== XỬ LÝ FORM ĐĂNG NHẬP VÀO PHÒNG (LUỒNG 1) ====================
-    joinForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-
-      const rawName = playerNameInput.value;
-      const cleanedName = rawName.trim().replace(/\s+/g, " ");
-
-      // Nếu đang ở Tab Người chơi mà người dùng nhập tên chủ phòng -> tự động chuyển sang Tab Host & focus ô mật khẩu
-      if (selectedLoginTab === "player" && cleanedName.toLowerCase() === HOST_USERNAME.toLowerCase()) {
-        setLoginRoleTab("host", true);
-        showToast("Đã nhận diện tài khoản Chủ phòng. Vui lòng nhập mật khẩu!", "info");
-        return;
-      }
-
-      let hasValidationError = false;
-
-      if (selectedLoginTab === "host") {
-        const isHostNameMatch = cleanedName.toLowerCase() === HOST_USERNAME.toLowerCase();
-        const isHostPassMatch = hostPasswordInput.value.trim() === HOST_PASSWORD;
-
-        if (!isHostNameMatch) {
-          nameErrorText.textContent = "Tên chủ phòng không chính xác!";
-          nameErrorMsg.classList.remove("hidden");
-          playerNameInput.classList.add("border-rose-500", "ring-2", "ring-rose-500/30");
-          hasValidationError = true;
-        } else {
-          nameErrorMsg.classList.add("hidden");
-          playerNameInput.classList.remove("border-rose-500", "ring-2", "ring-rose-500/30");
-        }
-
-        if (!isHostPassMatch) {
-          hostPasswordErrorText.textContent = "Mật khẩu chủ phòng không chính xác!";
-          hostPasswordErrorMsg.classList.remove("hidden");
-          hostPasswordInput.classList.add("border-rose-500", "ring-2", "ring-rose-500/30");
-          hasValidationError = true;
-        } else {
-          hostPasswordErrorMsg.classList.add("hidden");
-          hostPasswordInput.classList.remove("border-rose-500", "ring-2", "ring-rose-500/30");
-        }
-
-        if (hasValidationError) return;
-
-        playerName = HOST_USERNAME;
-        isHost = true;
-      } else {
-        if (cleanedName.length < 2 || cleanedName.length > 24) {
-          nameErrorText.textContent = "Tên hiển thị phải từ 2 đến 24 ký tự.";
-          nameErrorMsg.classList.remove("hidden");
-          playerNameInput.classList.add("border-rose-500", "ring-2", "ring-rose-500/30");
-          return;
-        }
-
-        nameErrorMsg.classList.add("hidden");
-        playerNameInput.classList.remove("border-rose-500", "ring-2", "ring-rose-500/30");
-
-        playerName = cleanedName;
-        isHost = false;
-      }
-
-      hasJoinedRoom = true;
-      localRoundId = roomState.roundId;
-      currentQuestionIndex = 0;
-      answeredCount = 0;
-      correctCount = 0;
-      isCurrentQuestionAnswered = false;
-
+    async function updatePlayerProgress(answeredCount, correctCount, finished) {
+      if (!currentUser) return;
+      const existing = playersMap[currentUser.id] || {};
+      const prevCorrect = Number(existing.correctCount) || 0;
       const now = Date.now();
-      const newPlayerRecord = {
-        id: playerSessionId,
-        name: playerName,
-        isHost: isHost,
-        answeredCount: 0,
-        correctCount: 0,
-        joinedAt: now,
-        lastScoreUpdateAt: now
+      const updatedFields = {
+        id: currentUser.id,
+        name: currentUser.name,
+        isHost: Boolean(currentUser.isHost),
+        answeredCount,
+        correctCount,
+        finished,
+        lastScoreAt: correctCount > prevCorrect ? now : existing.lastScoreAt || now,
+        updatedAt: now,
       };
 
-      currentPlayerGreeting.textContent = `${isHost ? "👑 Host" : "Người chơi"}: ${playerName}`;
-      personalScoreText.textContent = `0/${TOTAL_QUESTIONS}`;
-      entryModal.classList.add("hidden");
-      updateHostControlsUI();
+      playersMap[currentUser.id] = { ...existing, ...updatedFields };
+      writeLocalFallback();
+      onStateUpdated();
 
-      // Hiển thị Phòng chờ hoặc vào thẳng Câu 1 nếu lượt thi đang diễn ra
-      if (roomState.status === "playing") {
-        renderCurrentQuestion();
-      } else {
-        showWaitingLobbyScreen();
+      if (db) {
+        try {
+          await setDoc(doc(db, PLAYERS_COLLECTION, currentUser.id), updatedFields, { merge: true });
+        } catch (err) {
+          console.warn("Failed to update progress on Firestore:", err);
+        }
+      }
+    }
+
+    async function hostStartRound() {
+      roomState.status = "playing";
+      writeLocalFallback();
+      onStateUpdated();
+
+      if (db) {
+        try {
+          await setDoc(
+            doc(db, ROOM_COLLECTION, ROOM_DOC_ID),
+            { status: "playing", roundId: roomState.roundId },
+            { merge: true }
+          );
+        } catch (err) {
+          console.warn("Failed to start round on Firestore:", err);
+        }
+      }
+    }
+
+    async function hostResetRound() {
+      const nextRoundId = (Number(roomState.roundId) || 1) + 1;
+      roomState = { status: "waiting", roundId: nextRoundId };
+
+      // Reset all players' scores to 0/5 while keeping them in the room
+      Object.keys(playersMap).forEach((pid) => {
+        playersMap[pid] = {
+          ...playersMap[pid],
+          answeredCount: 0,
+          correctCount: 0,
+          finished: false,
+          lastScoreAt: null,
+        };
+      });
+
+      writeLocalFallback();
+      onStateUpdated();
+
+      if (db) {
+        try {
+          const batch = writeBatch(db);
+          batch.set(
+            doc(db, ROOM_COLLECTION, ROOM_DOC_ID),
+            { status: "waiting", roundId: nextRoundId },
+            { merge: true }
+          );
+          const snap = await getDocs(collection(db, PLAYERS_COLLECTION));
+          snap.forEach((d) => {
+            batch.update(d.ref, {
+              answeredCount: 0,
+              correctCount: 0,
+              finished: false,
+              lastScoreAt: null,
+            });
+          });
+          await batch.commit();
+        } catch (err) {
+          console.warn("Failed to reset round on Firestore:", err);
+        }
+      }
+    }
+
+    async function hostClearEntireRoom() {
+      roomState = { status: "waiting", roundId: 1 };
+      playersMap = {};
+      writeLocalFallback();
+
+      if (db) {
+        try {
+          const batch = writeBatch(db);
+          batch.set(doc(db, ROOM_COLLECTION, ROOM_DOC_ID), { status: "waiting", roundId: 1 });
+          const snap = await getDocs(collection(db, PLAYERS_COLLECTION));
+          snap.forEach((d) => {
+            batch.delete(d.ref);
+          });
+          await batch.commit();
+        } catch (err) {
+          console.warn("Failed to clear room on Firestore:", err);
+        }
       }
 
-      showToast(
-        isHost
-          ? `Chào mừng Chủ phòng ${playerName}!`
-          : `Chào mừng ${playerName} đã vào phòng!`,
-        "success"
-      );
+      // Reset current user session cleanly so entry modal reopens
+      sessionStorage.removeItem(SESSION_USER_KEY);
+      currentUser = null;
+      activeRoundHandled = null;
+      currentQuestionIndex = 0;
+      userAnswers = {};
+      quizCompleted = false;
 
-      syncPlayerRecord(newPlayerRecord, true);
-    });
+      clearRoomModal.classList.add("hidden");
+      syncHeaderAndRoles();
+      onStateUpdated();
+      entryModal.classList.remove("hidden");
+      inputDisplayName.value = "";
+      inputHostPassword.value = "";
+      inputDisplayName.focus();
+    }
 
-    playerNameInput.addEventListener("input", () => {
-      const trimmedLower = playerNameInput.value.trim().toLowerCase();
-
-      // Tự động chuyển sang tab Chủ phòng ngay khi gõ đúng tên chủ phòng ở tab Người chơi
-      if (selectedLoginTab === "player" && trimmedLower === HOST_USERNAME.toLowerCase()) {
-        setLoginRoleTab("host", true);
+    // =========================================================================
+    // 10. UI RENDERING & SYNCHRONIZATION
+    // =========================================================================
+    function syncHeaderAndRoles() {
+      if (!currentUser) {
+        currentUserPill.classList.add("hidden");
+        currentUserPill.classList.remove("flex");
+        hostToolbar.classList.add("hidden");
+        waitingHostAction.classList.add("hidden");
+        btnHostModalLabel.textContent = "Quyền Host";
         return;
       }
 
-      const len = playerNameInput.value.trim().length;
-      if (len >= 2 && len <= 24) {
-        nameErrorMsg.classList.add("hidden");
-        playerNameInput.classList.remove("border-rose-500", "ring-2", "ring-rose-500/30");
+      currentUserPill.classList.remove("hidden");
+      currentUserPill.classList.add("flex");
+      headerPlayerName.textContent = currentUser.name;
+
+      if (currentUser.isHost) {
+        headerHostBadge.classList.remove("hidden");
+        hostToolbar.classList.remove("hidden");
+        waitingHostAction.classList.remove("hidden");
+        btnHostModalLabel.textContent = "Đang là Host";
+      } else {
+        headerHostBadge.classList.add("hidden");
+        hostToolbar.classList.add("hidden");
+        waitingHostAction.classList.add("hidden");
+        btnHostModalLabel.textContent = "Quyền Host";
       }
-    });
-
-    hostPasswordInput.addEventListener("input", () => {
-      hostPasswordErrorMsg.classList.add("hidden");
-      hostPasswordInput.classList.remove("border-rose-500", "ring-2", "ring-rose-500/30");
-    });
-
-    // ==================== RENDER CỘT TRÁI (TIẾN ĐỘ) & CỘT PHẢI (TOP 5 DẪN ĐẦU) ====================
-    function refreshAllBoards() {
-      const players = Array.from(playersStateMap.values());
-      renderPlayersProgressPanel(players);
-      renderTop5LeaderboardPanel(players);
-      updateLobbyReadyCounter(players);
-      updateSummaryRankIfVisible(players);
     }
 
-    function updateLobbyReadyCounter(players) {
-      lobbyReadyCount.textContent = `${players.length}`;
-      lobbyRoundBadge.innerHTML = `
-        <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
-        <span>Lượt thi #${roomState.roundId} • Phòng chờ trực tuyến</span>
-      `;
+    function getSortedPlayersAll() {
+      const list = Object.values(playersMap);
+      return list.sort((a, b) => {
+        // Put current user first, then Host, then join order
+        if (currentUser) {
+          if (a.id === currentUser.id) return -1;
+          if (b.id === currentUser.id) return 1;
+        }
+        if (a.isHost && !b.isHost) return -1;
+        if (!a.isHost && b.isHost) return 1;
+        return (a.joinedAt || 0) - (b.joinedAt || 0);
+      });
     }
 
-    function renderPlayersProgressPanel(players) {
+    function getTop5Players() {
+      const list = Object.values(playersMap);
+      return list
+        .sort((a, b) => {
+          const scoreA = Number(a.correctCount) || 0;
+          const scoreB = Number(b.correctCount) || 0;
+          if (scoreB !== scoreA) return scoreB - scoreA;
+          // Whoever reached that score earlier ranks higher
+          const timeA = a.lastScoreAt || a.joinedAt || Number.MAX_SAFE_INTEGER;
+          const timeB = b.lastScoreAt || b.joinedAt || Number.MAX_SAFE_INTEGER;
+          return timeA - timeB;
+        })
+        .slice(0, 5);
+    }
+
+    function renderLeftPlayersProgress() {
+      const players = getSortedPlayersAll();
       totalPlayersBadge.textContent = `${players.length} người`;
+      waitingPlayerCount.textContent = `${players.length} người`;
 
       if (players.length === 0) {
         playersProgressList.innerHTML = `
-          <div class="text-center py-8 px-3">
-            <p class="text-sm font-medium text-slate-400">Chưa có người chơi nào trong phòng</p>
-            <p class="text-xs text-slate-500 mt-1">Nhập tên để tham gia ngay!</p>
+          <div class="text-center py-8 text-xs text-slate-500">
+            Chưa có người chơi nào trong phòng.
           </div>
         `;
         return;
       }
 
-      // Đưa người chơi hiện tại lên đầu, sau đó sắp xếp theo thứ tự vào phòng
-      const sortedForProgress = [...players].sort((a, b) => {
-        if (a.id === playerSessionId) return -1;
-        if (b.id === playerSessionId) return 1;
-        return a.joinedAt - b.joinedAt;
-      });
+      playersProgressList.innerHTML = players
+        .map((p) => {
+          const isMe = currentUser && p.id === currentUser.id;
+          const answered = Math.min(5, Math.max(0, Number(p.answeredCount) || 0));
+          const initial = (p.name || "?").trim().charAt(0).toUpperCase();
 
-      playersProgressList.innerHTML = sortedForProgress
-        .map((player) => {
-          const isMe = player.id === playerSessionId;
-          const safeName = escapeHTML(player.name);
-          const initials = escapeHTML(getInitials(player.name));
-          const answered = Math.min(Math.max(player.answeredCount, 0), TOTAL_QUESTIONS);
-          const isFinished = answered >= TOTAL_QUESTIONS;
-
-          let miniBarsHtml = "";
-          for (let i = 1; i <= TOTAL_QUESTIONS; i++) {
-            const filled = i <= answered;
-            miniBarsHtml += `<span class="h-1.5 flex-1 rounded-full ${
-              filled ? (isMe ? "bg-blue-500" : "bg-emerald-500") : "bg-slate-800"
-            }"></span>`;
+          let stepsHtml = "";
+          for (let i = 1; i <= 5; i++) {
+            const active = i <= answered;
+            stepsHtml += `<div class="h-1.5 rounded-full transition-all ${
+              active ? "bg-indigo-500" : "bg-slate-800"
+            }"></div>`;
           }
 
           return `
-            <div class="p-3 rounded-xl border transition-all ${
+            <div class="p-3 rounded-xl border transition ${
               isMe
-                ? "bg-blue-950/50 border-blue-500/50 shadow-sm"
-                : "bg-slate-950/60 border-slate-800 hover:border-slate-700"
+                ? "bg-indigo-500/10 border-indigo-500/40"
+                : "bg-slate-900/60 border-slate-800/80"
             }">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 ${
-                    isMe
-                      ? "bg-blue-600 text-white"
-                      : "bg-slate-800 text-slate-300 border border-slate-700"
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <div class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${
+                    p.isHost
+                      ? "bg-amber-500/20 text-amber-300 border border-amber-500/30"
+                      : isMe
+                      ? "bg-indigo-600 text-white"
+                      : "bg-slate-800 text-slate-300"
                   }">
-                    ${initials}
+                    ${escapeHtml(initial)}
                   </div>
-                  <div class="min-w-0">
-                    <div class="flex items-center gap-1 flex-wrap">
-                      <span class="text-xs sm:text-sm font-bold text-white truncate max-w-[115px]">${safeName}</span>
+                  <div class="truncate">
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-xs font-bold text-white truncate">${escapeHtml(p.name)}</span>
                       ${
                         isMe
-                          ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-blue-600 text-white shrink-0">Bạn</span>`
+                          ? `<span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-indigo-500/25 text-indigo-300 shrink-0">Bạn</span>`
                           : ""
                       }
                       ${
-                        player.isHost
-                          ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0">👑 Host</span>`
+                        p.isHost
+                          ? `<span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 shrink-0">👑 Host</span>`
                           : ""
                       }
                     </div>
-                    <p class="text-xs font-medium ${
-                      isFinished ? "text-emerald-400" : "text-slate-400"
-                    } mt-0.5">
-                      Đã trả lời: <span class="font-bold text-slate-200">${answered}/${TOTAL_QUESTIONS}</span> câu
-                    </p>
                   </div>
                 </div>
-                ${
-                  isFinished
-                    ? `<span class="shrink-0 w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center" title="Đã hoàn thành">
-                        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
-                          <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
-                        </svg>
-                      </span>`
-                    : ""
-                }
+                <span class="text-[11px] font-semibold text-slate-300 shrink-0">
+                  Đã trả lời: <strong class="text-indigo-300">${answered}/5</strong> câu
+                </span>
               </div>
-              <div class="mt-2.5 flex items-center gap-1">
-                ${miniBarsHtml}
+              <div class="grid grid-cols-5 gap-1">
+                ${stepsHtml}
               </div>
             </div>
           `;
@@ -1803,99 +1080,58 @@
         .join("");
     }
 
-    function getRankedPlayers(players) {
-      return [...players].sort((a, b) => {
-        if (b.correctCount !== a.correctCount) {
-          return b.correctCount - a.correctCount;
-        }
-        if (a.lastScoreUpdateAt !== b.lastScoreUpdateAt) {
-          return a.lastScoreUpdateAt - b.lastScoreUpdateAt;
-        }
-        return a.joinedAt - b.joinedAt;
-      });
-    }
+    function renderRightTop5Leaderboard() {
+      const top5 = getTop5Players();
 
-    function renderTop5LeaderboardPanel(players) {
-      if (players.length === 0) {
+      if (top5.length === 0) {
         top5LeaderboardList.innerHTML = `
-          <div class="text-center py-8 px-3">
-            <p class="text-sm font-medium text-slate-400">Chưa có bảng xếp hạng</p>
-            <p class="text-xs text-slate-500 mt-1">Top 5 người chơi điểm cao nhất sẽ hiện tại đây.</p>
+          <div class="text-center py-8 text-xs text-slate-500">
+            Chưa có dữ liệu xếp hạng.
           </div>
         `;
         return;
       }
 
-      // CHỈ lọc và hiển thị tối đa 5 người chơi dẫn đầu
-      const top5 = getRankedPlayers(players).slice(0, 5);
-
       top5LeaderboardList.innerHTML = top5
-        .map((player, index) => {
-          const rank = index + 1;
-          const isMe = player.id === playerSessionId;
-          const safeName = escapeHTML(player.name);
+        .map((p, idx) => {
+          const rank = idx + 1;
+          const correct = Math.min(5, Math.max(0, Number(p.correctCount) || 0));
+          const isMe = currentUser && p.id === currentUser.id;
 
-          let rankBadgeHtml = "";
-          let cardStyle = "bg-slate-950/60 border-slate-800";
+          let rankBadge = `<span class="w-7 h-7 rounded-lg bg-slate-800 text-slate-300 text-xs font-extrabold flex items-center justify-center shrink-0">#${rank}</span>`;
+          let rowStyle = "bg-slate-900/60 border-slate-800/80";
 
           if (rank === 1) {
-            cardStyle = "bg-gradient-to-r from-amber-500/15 to-yellow-500/5 border-amber-500/40";
-            rankBadgeHtml = `
-              <div class="w-8 h-8 rounded-xl bg-amber-400/20 border border-amber-400/40 text-amber-300 font-extrabold text-sm flex items-center justify-center shrink-0" title="Hạng 1">
-                🥇
-              </div>
-            `;
+            rankBadge = `<span class="w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-300 text-sm flex items-center justify-center shrink-0">🥇</span>`;
+            rowStyle = "bg-gradient-to-r from-amber-500/15 to-slate-900/70 border-amber-500/35";
           } else if (rank === 2) {
-            cardStyle = "bg-slate-800/60 border-slate-700";
-            rankBadgeHtml = `
-              <div class="w-8 h-8 rounded-xl bg-slate-700/70 border border-slate-600 text-slate-200 font-extrabold text-sm flex items-center justify-center shrink-0" title="Hạng 2">
-                🥈
-              </div>
-            `;
+            rankBadge = `<span class="w-7 h-7 rounded-lg bg-slate-400/20 border border-slate-300/30 text-slate-200 text-sm flex items-center justify-center shrink-0">🥈</span>`;
+            rowStyle = "bg-slate-900/80 border-slate-700/80";
           } else if (rank === 3) {
-            cardStyle = "bg-orange-500/10 border-orange-500/30";
-            rankBadgeHtml = `
-              <div class="w-8 h-8 rounded-xl bg-orange-500/20 border border-orange-500/35 text-orange-300 font-extrabold text-sm flex items-center justify-center shrink-0" title="Hạng 3">
-                🥉
-              </div>
-            `;
-          } else {
-            rankBadgeHtml = `
-              <div class="w-8 h-8 rounded-xl bg-slate-900 text-slate-400 font-extrabold text-xs flex items-center justify-center border border-slate-800 shrink-0">
-                #${rank}
-              </div>
-            `;
+            rankBadge = `<span class="w-7 h-7 rounded-lg bg-orange-500/20 border border-orange-400/30 text-orange-300 text-sm flex items-center justify-center shrink-0">🥉</span>`;
+            rowStyle = "bg-slate-900/80 border-orange-500/25";
           }
 
           return `
-            <div class="p-3 rounded-xl border ${cardStyle} ${
-              isMe ? "ring-1 ring-blue-500" : ""
-            } flex items-center justify-between gap-2 transition-all">
+            <div class="p-3 rounded-xl border flex items-center justify-between gap-2.5 ${rowStyle}">
               <div class="flex items-center gap-2.5 min-w-0">
-                ${rankBadgeHtml}
+                ${rankBadge}
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5">
-                    <span class="text-[11px] font-extrabold uppercase tracking-wider ${
-                      rank === 1 ? "text-amber-400" : "text-slate-400"
-                    }">Hạng ${rank}</span>
+                    <span class="text-xs font-bold text-white truncate">${escapeHtml(p.name)}</span>
                     ${
                       isMe
-                        ? `<span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-blue-600 text-white">Bạn</span>`
+                        ? `<span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-indigo-500/25 text-indigo-300 shrink-0">Bạn</span>`
                         : ""
                     }
                   </div>
-                  <p class="text-xs sm:text-sm font-bold text-white truncate mt-0.5">${safeName}</p>
+                  <div class="text-[11px] text-slate-400">
+                    ${p.isHost ? "👑 Chủ phòng" : `Hạng ${rank} dẫn đầu`}
+                  </div>
                 </div>
               </div>
-
-              <div class="shrink-0 text-right">
-                <span class="inline-block px-2.5 py-1 rounded-lg text-xs font-extrabold ${
-                  rank === 1
-                    ? "bg-amber-500 text-slate-950"
-                    : "bg-blue-500/15 text-blue-300 border border-blue-500/30"
-                }">
-                  ${player.correctCount}/${TOTAL_QUESTIONS} đúng
-                </span>
+              <div class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-extrabold shrink-0">
+                ${correct}/5 đúng
               </div>
             </div>
           `;
@@ -1903,233 +1139,395 @@
         .join("");
     }
 
-    function updateSummaryRankIfVisible(players) {
-      if (summaryView.classList.contains("hidden")) return;
-      const ranked = getRankedPlayers(players);
-      const myIndex = ranked.findIndex((p) => p.id === playerSessionId);
-      if (myIndex !== -1) {
-        summaryRankPill.textContent = `Thứ hạng hiện tại: Hạng #${myIndex + 1} / ${ranked.length} người chơi`;
-      }
-    }
+    function renderCenterStage() {
+      const roundId = Number(roomState.roundId) || 1;
+      waitingRoundNumber.textContent = roundId;
+      activeRoundNumber.textContent = roundId;
 
-    // ==================== ĐIỀU HƯỚNG MÀN HÌNH TRUNG TÂM ====================
-    function showWaitingLobbyScreen() {
-      waitingLobbyView.classList.remove("hidden");
-      activeQuestionView.classList.add("hidden");
-      summaryView.classList.add("hidden");
-
-      questionStepBadge.textContent = `Phòng chờ • Lượt #${roomState.roundId}`;
-      personalScoreText.textContent = `0/${TOTAL_QUESTIONS}`;
-
-      const segments = progressSegments.children;
-      for (let i = 0; i < TOTAL_QUESTIONS; i++) {
-        segments[i].className = "h-2 rounded-full bg-slate-800 transition-all duration-300";
+      // Detect if Host reset to a new round
+      if (activeRoundHandled !== roundId) {
+        activeRoundHandled = roundId;
+        currentQuestionIndex = 0;
+        userAnswers = {};
+        quizCompleted = false;
       }
 
-      updateLobbyReadyCounter(Array.from(playersStateMap.values()));
+      if (roomState.status !== "playing") {
+        waitingRoomView.classList.remove("hidden");
+        quizPlayView.classList.add("hidden");
+        summaryView.classList.add("hidden");
+        return;
+      }
+
+      waitingRoomView.classList.add("hidden");
+
+      if (quizCompleted) {
+        quizPlayView.classList.add("hidden");
+        summaryView.classList.remove("hidden");
+        renderSummaryStage();
+        return;
+      }
+
+      summaryView.classList.add("hidden");
+      quizPlayView.classList.remove("hidden");
+      renderActiveQuestion();
     }
 
-    function renderCurrentQuestion() {
-      waitingLobbyView.classList.add("hidden");
-      activeQuestionView.classList.remove("hidden");
-      summaryView.classList.add("hidden");
-      isCurrentQuestionAnswered = false;
-
+    function renderActiveQuestion() {
       const q = QUIZ_QUESTIONS[currentQuestionIndex];
-      questionStepBadge.textContent = `Câu ${currentQuestionIndex + 1} / ${TOTAL_QUESTIONS}`;
-      personalScoreText.textContent = `${correctCount}/${TOTAL_QUESTIONS}`;
-      questionTextEl.textContent = q.question;
+      const chosenKey = userAnswers[currentQuestionIndex] || null;
+      const correctCountSoFar = Object.entries(userAnswers).reduce((acc, [idx, key]) => {
+        return acc + (QUIZ_QUESTIONS[Number(idx)].correctKey === key ? 1 : 0);
+      }, 0);
 
-      const segments = progressSegments.children;
-      for (let i = 0; i < TOTAL_QUESTIONS; i++) {
-        if (i < currentQuestionIndex) {
-          segments[i].className = "h-2 rounded-full bg-emerald-500 transition-all duration-300";
-        } else if (i === currentQuestionIndex) {
-          segments[i].className = "h-2 rounded-full bg-blue-500 transition-all duration-300";
-        } else {
-          segments[i].className = "h-2 rounded-full bg-slate-800 transition-all duration-300";
+      questionCounterBadge.textContent = `Câu ${currentQuestionIndex + 1} / ${QUIZ_QUESTIONS.length}`;
+      currentScoreLive.textContent = correctCountSoFar;
+
+      // Render 5-step progress bar
+      questionStepBar.innerHTML = QUIZ_QUESTIONS.map((_, idx) => {
+        let cls = "bg-slate-800";
+        if (userAnswers[idx]) {
+          cls = userAnswers[idx] === QUIZ_QUESTIONS[idx].correctKey ? "bg-emerald-500" : "bg-rose-500";
+        } else if (idx === currentQuestionIndex) {
+          cls = "bg-indigo-500";
         }
-      }
+        return `<div class="h-1.5 rounded-full transition-all ${cls}"></div>`;
+      }).join("");
 
-      explanationBox.classList.add("hidden");
-      nextActionBar.classList.add("hidden");
+      questionText.textContent = q.question;
 
+      // Render Options
       optionsContainer.innerHTML = q.options
-        .map(
-          (opt) => `
-          <button
-            type="button"
-            data-option-key="${opt.key}"
-            class="option-btn w-full text-left p-3.5 sm:p-4 rounded-xl border border-slate-700/90 bg-slate-950/70 hover:bg-blue-950/40 hover:border-blue-500 active:scale-[0.995] transition-all duration-200 flex items-start gap-3.5 group"
-          >
-            <span class="option-badge w-8 h-8 rounded-lg bg-slate-800 group-hover:bg-blue-600 group-hover:text-white text-slate-300 font-extrabold text-sm flex items-center justify-center shrink-0 transition-colors">
-              ${opt.key}
-            </span>
-            <span class="option-text flex-1 text-sm sm:text-base font-medium text-slate-200 leading-snug pt-1">
-              ${escapeHTML(opt.text)}
-            </span>
-            <span class="option-status-icon hidden shrink-0 pt-1"></span>
-          </button>
-        `
-        )
+        .map((opt) => {
+          const isAnswered = chosenKey !== null;
+          const isCorrect = opt.key === q.correctKey;
+          const isSelected = opt.key === chosenKey;
+
+          let btnStyle =
+            "bg-slate-900/80 border-slate-800 hover:border-indigo-500/60 hover:bg-slate-800/80 text-slate-200 cursor-pointer";
+          let badgeStyle = "bg-slate-800 text-slate-300 border-slate-700";
+          let statusIcon = "";
+
+          if (isAnswered) {
+            if (isCorrect) {
+              btnStyle = "bg-emerald-500/15 border-emerald-500 text-emerald-100 cursor-default";
+              badgeStyle = "bg-emerald-500 text-slate-950 border-emerald-400";
+              statusIcon = `<span class="text-emerald-400 font-bold text-sm shrink-0">✓ Đúng</span>`;
+            } else if (isSelected) {
+              btnStyle = "bg-rose-500/15 border-rose-500 text-rose-100 cursor-default";
+              badgeStyle = "bg-rose-500 text-white border-rose-400";
+              statusIcon = `<span class="text-rose-400 font-bold text-sm shrink-0">✕ Sai</span>`;
+            } else {
+              btnStyle = "bg-slate-900/40 border-slate-800/60 text-slate-500 cursor-default opacity-70";
+              badgeStyle = "bg-slate-800/70 text-slate-500 border-slate-800";
+            }
+          }
+
+          return `
+            <button
+              type="button"
+              data-option-key="${opt.key}"
+              ${isAnswered ? "disabled" : ""}
+              class="quiz-option-btn w-full text-left p-3.5 sm:p-4 rounded-xl border transition flex items-center justify-between gap-3 ${btnStyle}"
+            >
+              <div class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg border text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5 ${badgeStyle}">
+                  ${opt.key}
+                </span>
+                <span class="text-xs sm:text-sm font-medium leading-relaxed">${escapeHtml(opt.text)}</span>
+              </div>
+              ${statusIcon}
+            </button>
+          `;
+        })
         .join("");
 
-      const optionButtons = optionsContainer.querySelectorAll(".option-btn");
-      optionButtons.forEach((btn) => {
-        btn.addEventListener("click", () => handleSelectAnswer(btn.dataset.optionKey));
-      });
+      // Attach option click listeners
+      if (chosenKey === null) {
+        document.querySelectorAll(".quiz-option-btn").forEach((btn) => {
+          btn.addEventListener("click", () => handleSelectOption(btn.dataset.optionKey));
+        });
+        explanationBox.classList.add("hidden");
+        btnNextQuestion.classList.add("hidden");
+      } else {
+        explanationText.textContent = q.explanation;
+        explanationBox.classList.remove("hidden");
+        btnNextQuestion.classList.remove("hidden");
+        btnNextQuestionLabel.textContent =
+          currentQuestionIndex < QUIZ_QUESTIONS.length - 1 ? "Câu tiếp theo" : "Xem kết quả tổng kết";
+      }
     }
 
-    function handleSelectAnswer(selectedKey) {
-      if (isCurrentQuestionAnswered || !hasJoinedRoom) return;
-      isCurrentQuestionAnswered = true;
+    async function handleSelectOption(selectedKey) {
+      if (userAnswers[currentQuestionIndex] !== undefined) return;
+      userAnswers[currentQuestionIndex] = selectedKey;
 
-      const q = QUIZ_QUESTIONS[currentQuestionIndex];
-      const isCorrect = selectedKey === q.correctKey;
+      const answeredCount = Object.keys(userAnswers).length;
+      const correctCount = Object.entries(userAnswers).reduce((acc, [idx, key]) => {
+        return acc + (QUIZ_QUESTIONS[Number(idx)].correctKey === key ? 1 : 0);
+      }, 0);
 
-      answeredCount += 1;
-      if (isCorrect) {
-        correctCount += 1;
-        playFeedbackTone("correct");
+      renderActiveQuestion();
+      await updatePlayerProgress(answeredCount, correctCount, answeredCount === QUIZ_QUESTIONS.length);
+    }
+
+    function renderSummaryStage() {
+      const correctCount = Object.entries(userAnswers).reduce((acc, [idx, key]) => {
+        return acc + (QUIZ_QUESTIONS[Number(idx)].correctKey === key ? 1 : 0);
+      }, 0);
+
+      summaryCorrectCount.textContent = correctCount;
+
+      // Find current rank across all players
+      const allRanked = Object.values(playersMap).sort((a, b) => {
+        const sA = Number(a.correctCount) || 0;
+        const sB = Number(b.correctCount) || 0;
+        if (sB !== sA) return sB - sA;
+        return (a.lastScoreAt || a.joinedAt || 0) - (b.lastScoreAt || b.joinedAt || 0);
+      });
+      const myRankIdx = currentUser ? allRanked.findIndex((p) => p.id === currentUser.id) : -1;
+      summaryRankText.textContent = myRankIdx >= 0 ? `#${myRankIdx + 1}` : "#1";
+
+      summaryReviewList.innerHTML = QUIZ_QUESTIONS.map((q, idx) => {
+        const picked = userAnswers[idx];
+        const isRight = picked === q.correctKey;
+        return `
+          <div class="p-3 rounded-lg bg-slate-950/60 border border-slate-800/80">
+            <div class="flex items-start justify-between gap-2 mb-1">
+              <span class="text-xs font-bold text-slate-200">${escapeHtml(q.question)}</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold shrink-0 ${
+                isRight ? "bg-emerald-500/20 text-emerald-300" : "bg-rose-500/20 text-rose-300"
+              }">
+                ${isRight ? "Đúng" : `Chọn ${picked} • Đúng ${q.correctKey}`}
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-400 leading-relaxed">${escapeHtml(q.explanation)}</p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function onStateUpdated() {
+      renderLeftPlayersProgress();
+      renderRightTop5Leaderboard();
+      renderCenterStage();
+    }
+
+    // =========================================================================
+    // 11. EVENT LISTENERS (ENTRY, HOST AUTH, GAME CONTROLS)
+    // =========================================================================
+    function switchEntryRoleTab(role) {
+      selectedEntryRole = role;
+      entryErrorMsg.classList.add("hidden");
+
+      if (role === "host") {
+        tabHostRole.className = "py-2 px-3 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 shadow transition cursor-pointer";
+        tabPlayerRole.className = "py-2 px-3 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer";
+        entryHostPasswordGroup.classList.remove("hidden");
       } else {
-        playFeedbackTone("wrong");
+        tabPlayerRole.className = "py-2 px-3 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow transition cursor-pointer";
+        tabHostRole.className = "py-2 px-3 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer";
+        entryHostPasswordGroup.classList.add("hidden");
+      }
+    }
+
+    tabPlayerRole.addEventListener("click", () => switchEntryRoleTab("player"));
+    tabHostRole.addEventListener("click", () => switchEntryRoleTab("host"));
+
+    // Auto-switch to Host tab if user types the Host username in Player tab
+    inputDisplayName.addEventListener("input", () => {
+      const val = inputDisplayName.value.trim().toLowerCase();
+      if (selectedEntryRole === "player" && val === HOST_USERNAME) {
+        switchEntryRoleTab("host");
+        entryErrorMsg.textContent = "Tên này thuộc quyền Chủ phòng. Vui lòng nhập mật khẩu để tiếp tục.";
+        entryErrorMsg.classList.remove("hidden");
+        inputHostPassword.focus();
+      }
+    });
+
+    toggleEntryPassword.addEventListener("click", () => togglePasswordVisibility(inputHostPassword));
+    toggleUpgradePassword.addEventListener("click", () => togglePasswordVisibility(upgradeHostPassword));
+
+    entryForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      entryErrorMsg.classList.add("hidden");
+
+      const rawName = inputDisplayName.value.trim();
+      const normalizedName = rawName.toLowerCase();
+
+      if (rawName.length < 2) {
+        entryErrorMsg.textContent = "Vui lòng nhập tên hiển thị từ 2 đến 24 ký tự.";
+        entryErrorMsg.classList.remove("hidden");
+        inputDisplayName.focus();
+        return;
       }
 
-      personalScoreText.textContent = `${correctCount}/${TOTAL_QUESTIONS}`;
-
-      // Khóa lựa chọn & tô màu xanh lá đáp án đúng / đỏ đáp án sai
-      const optionButtons = optionsContainer.querySelectorAll(".option-btn");
-      optionButtons.forEach((btn) => {
-        btn.disabled = true;
-        btn.classList.remove("hover:bg-blue-950/40", "hover:border-blue-500", "active:scale-[0.995]");
-        btn.classList.add("cursor-default");
-
-        const key = btn.dataset.optionKey;
-        const badge = btn.querySelector(".option-badge");
-        const statusIcon = btn.querySelector(".option-status-icon");
-
-        if (key === q.correctKey) {
-          btn.classList.remove("border-slate-700/90", "bg-slate-950/70");
-          btn.classList.add("border-emerald-500", "bg-emerald-950/45", "shadow-sm");
-          badge.className = "option-badge w-8 h-8 rounded-lg bg-emerald-500 text-slate-950 font-extrabold text-sm flex items-center justify-center shrink-0";
-          statusIcon.classList.remove("hidden");
-          statusIcon.innerHTML = `
-            <svg class="w-5 h-5 text-emerald-400" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-            </svg>
-          `;
-        } else if (key === selectedKey && !isCorrect) {
-          btn.classList.remove("border-slate-700/90", "bg-slate-950/70");
-          btn.classList.add("border-rose-500", "bg-rose-950/45", "shadow-sm");
-          badge.className = "option-badge w-8 h-8 rounded-lg bg-rose-500 text-white font-extrabold text-sm flex items-center justify-center shrink-0";
-          statusIcon.classList.remove("hidden");
-          statusIcon.innerHTML = `
-            <svg class="w-5 h-5 text-rose-400" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
-            </svg>
-          `;
-        } else {
-          btn.classList.add("opacity-50");
+      if (selectedEntryRole === "player") {
+        if (normalizedName === HOST_USERNAME) {
+          switchEntryRoleTab("host");
+          entryErrorMsg.textContent = "Tên này dành cho Chủ phòng. Vui lòng nhập mật khẩu xác thực.";
+          entryErrorMsg.classList.remove("hidden");
+          inputHostPassword.focus();
+          return;
         }
-      });
-
-      // Hiển thị hộp Giải thích chi tiết
-      explanationBox.classList.remove(
-        "hidden",
-        "bg-emerald-950/40",
-        "border-emerald-500/40",
-        "bg-amber-950/40",
-        "border-amber-500/40"
-      );
-      if (isCorrect) {
-        explanationBox.classList.add("bg-emerald-950/40", "border-emerald-500/40");
-        explanationIconWrap.className = "w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5";
-        answerResultLabel.className = "text-xs sm:text-sm font-extrabold uppercase tracking-wide text-emerald-400";
-        answerResultLabel.textContent = "Chính xác! — Giải thích:";
       } else {
-        explanationBox.classList.add("bg-amber-950/40", "border-amber-500/40");
-        explanationIconWrap.className = "w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 mt-0.5";
-        answerResultLabel.className = "text-xs sm:text-sm font-extrabold uppercase tracking-wide text-amber-300";
-        answerResultLabel.textContent = `Chưa chính xác (Đáp án đúng: ${q.correctKey}) — Giải thích:`;
+        const enteredPass = inputHostPassword.value.trim();
+        if (normalizedName !== HOST_USERNAME || enteredPass !== HOST_PASSWORD) {
+          entryErrorMsg.textContent = "Tên tài khoản hoặc mật khẩu Chủ phòng không chính xác.";
+          entryErrorMsg.classList.remove("hidden");
+          inputHostPassword.focus();
+          return;
+        }
       }
-      explanationTextEl.textContent = q.explanation;
 
-      nextBtnLabel.textContent = currentQuestionIndex < TOTAL_QUESTIONS - 1 ? "Câu tiếp theo →" : "Hoàn thành bài thi";
-      nextActionBar.classList.remove("hidden");
-
-      // Cập nhật tiến độ và điểm số lên Firestore & BroadcastChannel ngay lập tức
-      const existing = playersStateMap.get(playerSessionId) || {
-        id: playerSessionId,
-        name: playerName,
-        isHost: isHost,
+      const isHost = selectedEntryRole === "host";
+      const displayName = isHost ? HOST_USERNAME : rawName;
+      const newUser = {
+        id: generatePlayerId(),
+        name: displayName,
+        isHost,
         joinedAt: Date.now(),
-        lastScoreUpdateAt: Date.now()
       };
 
-      const updatedRecord = {
-        ...existing,
-        name: playerName,
-        isHost: isHost,
-        answeredCount: answeredCount,
-        correctCount: correctCount,
-        lastScoreUpdateAt: isCorrect ? Date.now() : existing.lastScoreUpdateAt
-      };
+      currentUser = newUser;
+      sessionStorage.setItem(SESSION_USER_KEY, JSON.stringify(newUser));
 
-      syncPlayerRecord(updatedRecord, false);
-    }
+      entryModal.classList.add("hidden");
+      syncHeaderAndRoles();
 
-    nextQuestionBtn.addEventListener("click", () => {
-      if (currentQuestionIndex < TOTAL_QUESTIONS - 1) {
+      await upsertPlayer({
+        id: newUser.id,
+        name: newUser.name,
+        isHost: newUser.isHost,
+        answeredCount: 0,
+        correctCount: 0,
+        finished: false,
+        joinedAt: newUser.joinedAt,
+        lastScoreAt: null,
+      });
+    });
+
+    // Next Question Button
+    btnNextQuestion.addEventListener("click", () => {
+      if (currentQuestionIndex < QUIZ_QUESTIONS.length - 1) {
         currentQuestionIndex += 1;
-        renderCurrentQuestion();
+        renderActiveQuestion();
       } else {
-        showSummaryScreen();
+        quizCompleted = true;
+        renderCenterStage();
       }
     });
 
-    function showSummaryScreen() {
-      waitingLobbyView.classList.add("hidden");
-      activeQuestionView.classList.add("hidden");
-      summaryView.classList.remove("hidden");
-      playFeedbackTone("complete");
+    // Host Control Buttons
+    document.getElementById("btnStartRound").addEventListener("click", hostStartRound);
+    document.getElementById("btnWaitingStartRound").addEventListener("click", hostStartRound);
+    document.getElementById("btnResetRound").addEventListener("click", hostResetRound);
 
-      questionStepBadge.textContent = `Hoàn thành • ${TOTAL_QUESTIONS}/${TOTAL_QUESTIONS}`;
+    document.getElementById("btnOpenClearModal").addEventListener("click", () => {
+      clearRoomModal.classList.remove("hidden");
+    });
+    document.getElementById("btnCancelClearRoom").addEventListener("click", () => {
+      clearRoomModal.classList.add("hidden");
+    });
+    document.getElementById("btnConfirmClearRoom").addEventListener("click", hostClearEntireRoom);
 
-      const segments = progressSegments.children;
-      for (let i = 0; i < TOTAL_QUESTIONS; i++) {
-        segments[i].className = "h-2 rounded-full bg-emerald-500 transition-all duration-300";
-      }
-
-      summaryPlayerName.textContent = `${isHost ? "👑 Chủ phòng" : "Người chơi"}: ${playerName}`;
-      summaryScoreValue.textContent = `${correctCount}`;
-
-      if (correctCount === 5) {
-        summaryFeedbackText.textContent = "Xuất sắc! Bạn đã trả lời đúng tuyệt đối 5/5 câu hỏi về Kiểm toán nội bộ và Kiểm toán độc lập.";
-      } else if (correctCount >= 3) {
-        summaryFeedbackText.textContent = "Làm tốt lắm! Bạn đã nắm khá vững kiến thức kiểm toán nền tảng.";
+    // Host Upgrade / Downgrade Modal
+    btnHostModalTrigger.addEventListener("click", () => {
+      upgradeHostError.classList.add("hidden");
+      if (currentUser && currentUser.isHost) {
+        upgradeHostForm.classList.add("hidden");
+        alreadyHostPanel.classList.remove("hidden");
       } else {
-        summaryFeedbackText.textContent = "Bạn đã hoàn thành bài thi! Hãy xem lại phần giải thích chi tiết để củng cố kiến thức nhé.";
+        alreadyHostPanel.classList.add("hidden");
+        upgradeHostForm.classList.remove("hidden");
+        upgradeHostUsername.value = "";
+        upgradeHostPassword.value = "";
       }
+      hostAuthModal.classList.remove("hidden");
+    });
 
-      updateSummaryRankIfVisible(Array.from(playersStateMap.values()));
+    function closeHostAuthModal() {
+      hostAuthModal.classList.add("hidden");
     }
 
-    // ==================== BẬT / TẮT ÂM THANH ====================
-    soundToggleBtn.addEventListener("click", () => {
-      soundEnabled = !soundEnabled;
-      if (soundEnabled) {
-        soundOnIcon.classList.remove("hidden");
-        soundOffIcon.classList.add("hidden");
-        showToast("Đã bật âm thanh hiệu ứng", "info");
-      } else {
-        soundOnIcon.classList.add("hidden");
-        soundOffIcon.classList.remove("hidden");
-        showToast("Đã tắt âm thanh hiệu ứng", "info");
+    document.getElementById("btnCloseHostModal").addEventListener("click", closeHostAuthModal);
+    document.getElementById("btnCancelUpgradeHost").addEventListener("click", closeHostAuthModal);
+    document.getElementById("btnCloseAlreadyHost").addEventListener("click", closeHostAuthModal);
+
+    upgradeHostForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      upgradeHostError.classList.add("hidden");
+
+      const uName = upgradeHostUsername.value.trim().toLowerCase();
+      const uPass = upgradeHostPassword.value.trim();
+
+      if (uName !== HOST_USERNAME || uPass !== HOST_PASSWORD) {
+        upgradeHostError.textContent = "Tài khoản hoặc mật khẩu Chủ phòng không đúng.";
+        upgradeHostError.classList.remove("hidden");
+        return;
       }
+
+      if (!currentUser) return;
+      currentUser.name = HOST_USERNAME;
+      currentUser.isHost = true;
+      sessionStorage.setItem(SESSION_USER_KEY, JSON.stringify(currentUser));
+
+      closeHostAuthModal();
+      syncHeaderAndRoles();
+      await upsertPlayer({
+        id: currentUser.id,
+        name: currentUser.name,
+        isHost: true,
+      });
     });
 
-    // Khởi chạy đồng bộ thời gian thực ngay khi mở trang
-    initHybridSync();
+    document.getElementById("btnLeaveHostRole").addEventListener("click", async () => {
+      if (!currentUser) return;
+      currentUser.isHost = false;
+      sessionStorage.setItem(SESSION_USER_KEY, JSON.stringify(currentUser));
+
+      closeHostAuthModal();
+      syncHeaderAndRoles();
+      await upsertPlayer({
+        id: currentUser.id,
+        name: currentUser.name,
+        isHost: false,
+      });
+    });
+
+    // =========================================================================
+    // 12. BOOTSTRAP ON LOAD
+    // =========================================================================
+    function bootstrap() {
+      readLocalFallback();
+      initFirebaseRealtime();
+
+      // Restore session if user refreshed the page in the same browser tab
+      try {
+        const savedSession = sessionStorage.getItem(SESSION_USER_KEY);
+        if (savedSession) {
+          const parsedUser = JSON.parse(savedSession);
+          if (parsedUser && parsedUser.id && parsedUser.name) {
+            currentUser = parsedUser;
+            entryModal.classList.add("hidden");
+            syncHeaderAndRoles();
+            upsertPlayer({
+              id: currentUser.id,
+              name: currentUser.name,
+              isHost: Boolean(currentUser.isHost),
+              joinedAt: currentUser.joinedAt || Date.now(),
+            });
+            return;
+          }
+        }
+      } catch (e) {
+        // Ignore session parse errors
+      }
+
+      inputDisplayName.focus();
+    }
+
+    bootstrap();
   </script>
 </body>
 </html>
